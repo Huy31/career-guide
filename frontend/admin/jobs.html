@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý việc làm - CareerGuide</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+</head>
+
+<body>
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <div class="logo">Career<span>Guide</span></div>
+                <p>Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html">📊 Dashboard</a></li>
+                    <li><a href="users.html">👥 Người dùng</a></li>
+                    <li><a href="jobs.html" class="active">💼 Việc làm</a></li>
+                    <li><a href="reports.html">📈 Báo cáo</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer"><button onclick="logout()" class="btn-logout-sidebar">🚪 Đăng xuất</button>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <div class="header-actions">
+                <h1>💼 Quản lý việc làm</h1>
+                <button class="btn-add" onclick="openAddModal()">➕ Thêm việc làm</button>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Tìm kiếm theo tiêu đề, công ty..."
+                    onkeyup="filterJobs()">
+                <select id="statusFilter" class="filter-select" onchange="filterJobs()">
+                    <option value="">Tất cả</option>
+                    <option value="active">Đang tuyển</option>
+                    <option value="inactive">Đã đóng</option>
+                </select>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tiêu đề</th>
+                        <th>Công ty</th>
+                        <th>Địa điểm</th>
+                        <th>Ngày đăng</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="jobsTable"></tbody>
+            </table>
+        </main>
+    </div>
+
+    <!-- Modal Thêm/Sửa việc làm -->
+    <div id="jobModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Thêm việc làm</h2>
+                <span class="modal-close" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="jobForm" onsubmit="saveJob(event)">
+                <input type="hidden" id="jobId">
+                <div class="form-group">
+                    <label>Tiêu đề *</label>
+                    <input type="text" id="title" required>
+                </div>
+                <div class="form-group">
+                    <label>Công ty *</label>
+                    <input type="text" id="companyName" required>
+                </div>
+                <div class="form-group">
+                    <label>Địa điểm *</label>
+                    <input type="text" id="location" required>
+                </div>
+                <div class="form-group">
+                    <label>Danh mục</label>
+                    <select id="category">
+                        <option value="ba">Business Analyst</option>
+                        <option value="tester">Tester</option>
+                        <option value="dev">Developer</option>
+                        <option value="dba">Database Admin</option>
+                        <option value="pm">Project Manager</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Hình thức</label>
+                    <select id="type">
+                        <option value="fulltime">Full-time</option>
+                        <option value="parttime">Part-time</option>
+                        <option value="internship">Thực tập</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Mức lương</label>
+                    <input type="text" id="salaryDisplay" placeholder="VD: 10-15 triệu">
+                </div>
+                <div class="form-group">
+                    <label>Mô tả</label>
+                    <textarea id="description" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Yêu cầu</label>
+                    <textarea id="requirements" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Kỹ năng (nhập và nhấn Enter)</label>
+                    <input type="text" id="skillInput" placeholder="VD: Python, SQL, Java...">
+                    <div class="skills-container" id="skillsContainer"></div>
+                </div>
+                <div class="form-group">
+                    <label><input type="checkbox" id="isActive" checked> Đang tuyển</label>
+                </div>
+                <button type="submit" class="btn-submit">Lưu</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        let allJobs = [];
+        let editingJobId = null;
+        let skills = [];
+
+        // ========== KHỞI TẠO DỮ LIỆU MẪU (NẾU CHƯA CÓ) ==========
+        function initMockData() {
+            if (!localStorage.getItem('jobs')) {
+                const jobs = [
+                    {
+                        id: 1,
+                        title: 'Business Analyst',
+                        company_name: 'FPT Software',
+                        location: 'Hà Nội',
+                        salary_display: '12-18 triệu',
+                        description: 'Phân tích nghiệp vụ, thu thập yêu cầu từ khách hàng, viết tài liệu đặc tả.',
+                        requirements: 'Tốt nghiệp ngành HTTT/CNTT, SQL, UML, Agile, tiếng Anh.',
+                        skills: ['SQL', 'UML', 'Agile'],
+                        category: 'ba',
+                        type: 'fulltime',
+                        is_active: true,
+                        created_at: new Date().toISOString(),
+                        views: 0,
+                        applications_count: 0
+                    },
+                    {
+                        id: 2,
+                        title: 'Java Developer',
+                        company_name: 'FPT Software',
+                        location: 'Hà Nội',
+                        salary_display: '10-15 triệu',
+                        description: 'Phát triển ứng dụng Java, viết code, test, sửa lỗi.',
+                        requirements: 'Java, Spring Boot, MySQL, REST API, Git.',
+                        skills: ['Java', 'Spring Boot', 'MySQL', 'Git'],
+                        category: 'dev',
+                        type: 'fulltime',
+                        is_active: true,
+                        created_at: new Date().toISOString(),
+                        views: 0,
+                        applications_count: 0
+                    }
+                ];
+                localStorage.setItem('jobs', JSON.stringify(jobs));
+                console.log('✅ Đã khởi tạo dữ liệu mẫu jobs');
+            }
+        }
+        initMockData();
+
+        function loadJobs() {
+            allJobs = JSON.parse(localStorage.getItem('jobs')) || [];
+            filterJobs();
+        }
+
+        function filterJobs() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const status = document.getElementById('statusFilter').value;
+
+            let filtered = allJobs.filter(job => {
+                const matchSearch = job.title.toLowerCase().includes(search) || job.company_name.toLowerCase().includes(search);
+                const matchStatus = !status || (status === 'active' ? job.is_active : !job.is_active);
+                return matchSearch && matchStatus;
+            });
+
+            displayJobs(filtered);
+        }
+
+        function displayJobs(jobs) {
+            const container = document.getElementById('jobsTable');
+            if (!jobs.length) {
+                container.innerHTML = '<tr><td colspan="7" style="text-align:center">Không có dữ liệu</td></tr>';
+                return;
+            }
+
+            container.innerHTML = jobs.map(job => `
+                <tr>
+                    <td>#${job.id}</td>
+                    <td><strong>${job.title}</strong></td>
+                    <td>${job.company_name}</td>
+                    <td>${job.location}</td>
+                    <td>${formatDate(job.created_at)}</td>
+                    <td><span class="status-badge ${job.is_active ? 'active' : 'inactive'}">${job.is_active ? 'Đang tuyển' : 'Đã đóng'}</span></td>
+                    <td>
+                        <button class="action-btn edit" onclick="openEditModal(${job.id})">✏️ Sửa</button>
+                        <button class="action-btn edit" onclick="toggleJobStatus(${job.id})">${job.is_active ? '🔒 Đóng' : '🔓 Mở'}</button>
+                        <button class="action-btn delete" onclick="deleteJob(${job.id})">🗑️ Xóa</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ========== KỸ NĂNG ==========
+        function setupSkillInput() {
+            const input = document.getElementById('skillInput');
+            input.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const skill = this.value.trim();
+                    if (skill && !skills.includes(skill)) {
+                        skills.push(skill);
+                        renderSkills();
+                        this.value = '';
+                    }
+                }
+            });
+        }
+
+        function renderSkills() {
+            const container = document.getElementById('skillsContainer');
+            container.innerHTML = skills.map(skill => `
+                <span class="skill-tag">
+                    ${skill}
+                    <button type="button" onclick="removeSkill('${skill}')">×</button>
+                </span>
+            `).join('');
+        }
+
+        function removeSkill(skill) {
+            skills = skills.filter(s => s !== skill);
+            renderSkills();
+        }
+
+        // ========== MỞ MODAL THÊM ==========
+        function openAddModal() {
+            editingJobId = null;
+            document.getElementById('modalTitle').textContent = 'Thêm việc làm';
+            document.getElementById('jobForm').reset();
+            document.getElementById('jobId').value = '';
+            document.getElementById('isActive').checked = true;
+            skills = [];
+            renderSkills();
+            document.getElementById('jobModal').style.display = 'flex';
+        }
+
+        // ========== MỞ MODAL SỬA ==========
+        function openEditModal(id) {
+            const job = allJobs.find(j => j.id === id);
+            if (!job) return;
+
+            editingJobId = id;
+            document.getElementById('modalTitle').textContent = 'Sửa việc làm';
+            document.getElementById('jobId').value = job.id;
+            document.getElementById('title').value = job.title;
+            document.getElementById('companyName').value = job.company_name;
+            document.getElementById('location').value = job.location;
+            document.getElementById('category').value = job.category;
+            document.getElementById('type').value = job.type;
+            document.getElementById('salaryDisplay').value = job.salary_display || '';
+            document.getElementById('description').value = job.description;
+            document.getElementById('requirements').value = job.requirements;
+            document.getElementById('isActive').checked = job.is_active !== false;
+            skills = [...(job.skills || [])];
+            renderSkills();
+            document.getElementById('jobModal').style.display = 'flex';
+        }
+
+        // ========== LƯU JOB (THÊM HOẶC SỬA) ==========
+        function saveJob(event) {
+            event.preventDefault();
+
+            const jobData = {
+                title: document.getElementById('title').value,
+                company_name: document.getElementById('companyName').value,
+                location: document.getElementById('location').value,
+                category: document.getElementById('category').value,
+                type: document.getElementById('type').value,
+                salary_display: document.getElementById('salaryDisplay').value,
+                description: document.getElementById('description').value,
+                requirements: document.getElementById('requirements').value,
+                skills: skills,
+                is_active: document.getElementById('isActive').checked,
+                updated_at: new Date().toISOString()
+            };
+
+            if (editingJobId) {
+                // Cập nhật job
+                const index = allJobs.findIndex(j => j.id === editingJobId);
+                if (index !== -1) {
+                    allJobs[index] = { ...allJobs[index], ...jobData };
+                    localStorage.setItem('jobs', JSON.stringify(allJobs));
+                    showToast('Cập nhật việc làm thành công!', 'success');
+                }
+            } else {
+                // Thêm mới job
+                jobData.id = Date.now();
+                jobData.created_at = new Date().toISOString();
+                jobData.views = 0;
+                jobData.applications_count = 0;
+                allJobs.push(jobData);
+                localStorage.setItem('jobs', JSON.stringify(allJobs));
+                showToast('Thêm việc làm thành công!', 'success');
+            }
+
+            closeModal();
+            loadJobs();
+        }
+
+        // ========== ĐÓNG/MỞ TRẠNG THÁI JOB ==========
+        function toggleJobStatus(jobId) {
+            const jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+            const index = jobs.findIndex(j => j.id === jobId);
+            if (index !== -1) {
+                jobs[index].is_active = !jobs[index].is_active;
+                localStorage.setItem('jobs', JSON.stringify(jobs));
+                loadJobs();
+                showToast('Đã cập nhật trạng thái việc làm', 'success');
+            }
+        }
+
+        // ========== XÓA JOB ==========
+        function deleteJob(jobId) {
+            if (confirm('Bạn có chắc muốn xóa việc làm này?')) {
+                const jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+                const newJobs = jobs.filter(j => j.id !== jobId);
+                localStorage.setItem('jobs', JSON.stringify(newJobs));
+                loadJobs();
+                showToast('Đã xóa việc làm', 'success');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('jobModal').style.display = 'none';
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            return new Date(dateString).toLocaleDateString('vi-VN');
+        }
+
+        function logout() {
+            sessionStorage.removeItem('currentUser');
+            window.location.href = '../login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!user || user.role !== 'admin') window.location.href = '../index.html';
+            loadJobs();
+            setupSkillInput();
+        });
+
+        window.onclick = function (event) {
+            const modal = document.getElementById('jobModal');
+            if (event.target === modal) closeModal();
+        };
+    </script>
+</body>
+</html>

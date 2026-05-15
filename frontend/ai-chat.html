@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant - CareerGuide</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .ai-chat-container {
+            max-width: 900px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .chat-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .chat-header h2 {
+            margin-bottom: 0.3rem;
+        }
+
+        .chat-messages {
+            height: 500px;
+            overflow-y: auto;
+            padding: 1.5rem;
+            background: var(--light);
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 1rem;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-right: 0.8rem;
+        }
+
+        .message.user .message-avatar {
+            order: 2;
+            margin-right: 0;
+            margin-left: 0.8rem;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 0.8rem 1.2rem;
+            border-radius: 18px;
+            line-height: 1.5;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            border: 1px solid var(--gray-light);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user .message-content {
+            background: var(--gradient-primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 0.3rem;
+            padding: 0.8rem 1.2rem;
+            background: white;
+            border-radius: 18px;
+            width: fit-content;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: var(--gray);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .suggested-questions {
+            padding: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            border-top: 1px solid var(--gray-light);
+        }
+
+        .suggested-questions button {
+            padding: 0.5rem 1rem;
+            background: var(--light);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .suggested-questions button:hover {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .chat-input {
+            padding: 1rem;
+            border-top: 1px solid var(--gray-light);
+            display: flex;
+            gap: 1rem;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--gray-light);
+            border-radius: 50px;
+            font-size: 1rem;
+        }
+
+        .chat-input input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .chat-input button {
+            padding: 0.8rem 2rem;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .chat-input button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        @media (max-width: 768px) {
+            .message-content {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo" onclick="window.location.href='index.html'">Career<span>Guide</span></div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="jobs.html">Việc làm</a></li>
+                <li><a href="mbti-test.html">Test MBTI</a></li>
+                <li><a href="ai-chat.html" class="active">AI Assistant</a></li>
+            </ul>
+        </nav>
+        <div class="auth-buttons" id="authButtons"></div>
+    </header>
+
+    <div class="ai-chat-container">
+        <div class="chat-header">
+            <h2>🤖 AI Career Assistant</h2>
+            <p>Trợ lý ảo tư vấn nghề nghiệp 24/7</p>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    Xin chào! Tôi là trợ lý AI về nghề nghiệp HTTT.<br>
+                    Tôi có thể giúp bạn:
+                    <ul style="margin-top:0.5rem; margin-left:1rem;">
+                        <li>🎯 Định hướng nghề nghiệp phù hợp</li>
+                        <li>📚 Lộ trình học tập và kỹ năng cần thiết</li>
+                        <li>💰 Mức lương và thị trường lao động</li>
+                        <li>📜 Chứng chỉ quan trọng trong ngành IT</li>
+                        <li>🏢 Thông tin về các công ty hàng đầu</li>
+                    </ul>
+                    Hãy hỏi tôi bất cứ điều gì bạn muốn!
+                </div>
+            </div>
+        </div>
+
+        <div class="suggested-questions">
+            <button onclick="askQuestion('Làm thế nào để trở thành Business Analyst?')">📊 Làm BA cần gì?</button>
+            <button onclick="askQuestion('Mức lương Tester mới ra trường?')">💰 Lương Tester</button>
+            <button onclick="askQuestion('Nên học Python hay Java?')">💻 Python vs Java</button>
+            <button onclick="askQuestion('Chứng chỉ nào quan trọng cho IT?')">📜 Chứng chỉ IT</button>
+            <button onclick="askQuestion('Kỹ năng cần có cho Fresher?')">🎯 Kỹ năng Fresher</button>
+        </div>
+
+        <div class="chat-input">
+            <input type="text" id="messageInput" placeholder="Nhập câu hỏi của bạn..."
+                onkeypress="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()">Gửi</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Về CareerGuide</h3>
+                <p>Nền tảng định hướng nghề nghiệp cho sinh viên HTTT</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 CareerGuide</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/main.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        let chatHistory = [];
+        let isProcessing = false;
+
+        // AI Response database (simulated)
+        const aiResponses = {
+            default: "Cảm ơn câu hỏi của bạn! Tôi đang học hỏi thêm để trả lời tốt hơn. Bạn có thể hỏi về:\n- Các vị trí trong ngành IT\n- Kỹ năng cần học\n- Lộ trình phát triển\n- Mức lương tham khảo",
+
+            ba: "📊 **Business Analyst (BA)**\n\n**Công việc:**\n- Phân tích nghiệp vụ, thu thập yêu cầu\n- Viết tài liệu đặc tả, vẽ sơ đồ UML\n- Làm cầu nối giữa khách hàng và team dev\n\n**Kỹ năng cần có:**\n- SQL, UML, BPMN\n- Agile/Scrum\n- Giao tiếp, thuyết trình\n- Tiếng Anh (TOEIC 700+)\n\n**Lộ trình:**\n1. Học SQL và nghiệp vụ\n2. Thực tập tại công ty phần mềm\n3. Apply vị trí BA Fresher\n\n**Mức lương:**\n- Fresher: 10-15 triệu\n- Junior: 15-25 triệu\n- Senior: 25-40 triệu",
+
+            tester: "🧪 **Tester/QA**\n\n**Công việc:**\n- Viết test case, thực hiện kiểm thử\n- Báo cáo bug, theo dõi fix lỗi\n- Automation test (Selenium, Katalon)\n\n**Kỹ năng cần có:**\n- Kiến thức về testing (ISTQB)\n- SQL cơ bản\n- Selenium, Postman\n- Tỉ mỉ, cẩn thận\n\n**Lộ trình:**\n1. Học manual testing\n2. Học automation testing\n3. Thực tập tại công ty\n\n**Mức lương:**\n- Fresher: 8-12 triệu\n- Junior: 12-18 triệu\n- Senior: 20-30 triệu",
+
+            developer: "💻 **Developer**\n\n**Các hướng phát triển:**\n- Frontend: React, Vue, Angular\n- Backend: Java, Python, Node.js\n- Fullstack: Cả frontend và backend\n- Mobile: React Native, Flutter\n\n**Kỹ năng cần có:**\n- Ngôn ngữ lập trình\n- Git, Docker\n- Database (SQL, MongoDB)\n- API, RESTful\n\n**Lộ trình học:**\n1. Chọn ngôn ngữ (Java/Python/JS)\n2. Học framework\n3. Làm project cá nhân\n4. Thực tập\n\n**Mức lương:**\n- Fresher: 10-15 triệu\n- Junior: 15-25 triệu\n- Senior: 25-45 triệu",
+
+            salary: "💰 **Mức lương ngành IT tham khảo (VNĐ/tháng)**\n\n**Fresher (0-1 năm):** 8-12 triệu\n**Junior (1-3 năm):** 12-20 triệu\n**Senior (3-5 năm):** 20-35 triệu\n**Lead/Manager (5+ năm):** 35-60 triệu\n\n**Theo vị trí:**\n- Business Analyst: 12-25 triệu\n- Tester: 10-20 triệu\n- Developer: 12-30 triệu\n- Database Admin: 15-30 triệu\n- Project Manager: 25-50 triệu\n\n*Lưu ý: Mức lương có thể cao hơn ở công ty nước ngoài hoặc startup tốt*",
+
+            skill: "🎯 **Kỹ năng cần thiết cho Fresher IT**\n\n**Kỹ thuật:**\n- SQL: Cơ bản đến trung cấp\n- Một ngôn ngữ lập trình (Python/Java/JS)\n- Git/GitHub\n- API cơ bản\n\n**Kỹ năng mềm:**\n- Giao tiếp và làm việc nhóm\n- Tư duy logic, giải quyết vấn đề\n- Tiếng Anh (TOEIC 600+)\n- Tự học và cập nhật công nghệ mới\n\n**Mẹo:** Hãy xây dựng portfolio với các project cá nhân trên GitHub!",
+
+            certificate: "📜 **Chứng chỉ quan trọng trong ngành IT**\n\n**Tiếng Anh:**\n- TOEIC: 600-900 điểm\n- IELTS: 6.0-7.5\n\n**Chuyên môn:**\n- AWS Certified\n- Microsoft Certified\n- Cisco (CCNA, CCNP)\n- ISTQB (Testing)\n- PMP (Project Management)\n- SAP Certification\n- Google Cloud\n\n**Mẹo:** Chọn chứng chỉ phù hợp với định hướng nghề nghiệp của bạn!"
+        };
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message || isProcessing) return;
+
+            addMessage(message, 'user');
+            input.value = '';
+
+            showTyping();
+            isProcessing = true;
+
+            setTimeout(() => {
+                const reply = getAIReply(message);
+                removeTyping();
+                addMessage(reply, 'bot');
+                chatHistory.push({ role: 'user', content: message });
+                chatHistory.push({ role: 'assistant', content: reply });
+                if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+                isProcessing = false;
+            }, 500);
+        }
+
+        function getAIReply(message) {
+            const msg = message.toLowerCase();
+
+            if (msg.includes('ba') || msg.includes('business analyst')) return aiResponses.ba;
+            if (msg.includes('tester') || msg.includes('kiểm thử')) return aiResponses.tester;
+            if (msg.includes('developer') || msg.includes('dev') || msg.includes('lập trình')) return aiResponses.developer;
+            if (msg.includes('lương') || msg.includes('salary')) return aiResponses.salary;
+            if (msg.includes('kỹ năng') || msg.includes('skill')) return aiResponses.skill;
+            if (msg.includes('chứng chỉ') || msg.includes('certificate')) return aiResponses.certificate;
+            if (msg.includes('chào') || msg.includes('hi') || msg.includes('hello')) return "Chào bạn! Tôi có thể giúp gì cho bạn về nghề nghiệp HTTT?";
+            if (msg.includes('cảm ơn') || msg.includes('thank')) return "Không có gì! Chúc bạn thành công trên con đường sự nghiệp! 🚀";
+
+            return aiResponses.default;
+        }
+
+        function addMessage(text, sender) {
+            const container = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${sender === 'user' ? '👤' : '🤖'}</div>
+                <div class="message-content">${text.replace(/\n/g, '<br>')}</div>
+            `;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showTyping() {
+            const container = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot typing-message';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="typing-indicator">
+                    <span></span><span></span><span></span>
+                </div>
+            `;
+            container.appendChild(typingDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function removeTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+
+        function askQuestion(question) {
+            document.getElementById('messageInput').value = question;
+            sendMessage();
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm tính cách MBTI - CareerGuide</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/mbti.css">
+    <style>
+        
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo" onclick="window.location.href='index.html'">Career<span>Guide</span></div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="jobs.html">Việc làm</a></li>
+                <li><a href="mbti-test.html" class="active">Test MBTI</a></li>
+                <li><a href="ai-chat.html">AI Assistant</a></li>
+            </ul>
+        </nav>
+        <div class="auth-buttons" id="authButtons">
+            <button class="btn-login" onclick="window.location.href='login.html'">Đăng nhập</button>
+            <button class="btn-register" onclick="window.location.href='register.html'">Đăng ký</button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Trắc nghiệm tính cách MBTI</h1>
+        <p>Khám phá bản thân, tỏa sáng tiềm năng và định hướng nghề nghiệp phù hợp nhất với bạn</p>
+    </section>
+
+    <div class="mbti-wrapper">
+        <!-- Info Cards -->
+        <div class="info-cards">
+            <div class="info-card">
+                <div class="icon">🧠</div>
+                <div class="title">Khám phá</div>
+                <div class="desc">tiềm năng bản thân</div>
+            </div>
+            <div class="info-card">
+                <div class="icon">💼</div>
+                <div class="title">Định hướng</div>
+                <div class="desc">nghề nghiệp phù hợp</div>
+            </div>
+            <div class="info-card">
+                <div class="icon">⭐</div>
+                <div class="title">16 nhóm</div>
+                <div class="desc">tính cách khác biệt</div>
+            </div>
+            <div class="info-card">
+                <div class="icon">🎯</div>
+                <div class="title">Chính xác</div>
+                <div class="desc">lên đến 72%</div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-section">
+            <div class="progress-label">
+                <span>Tiến độ làm bài</span>
+                <span id="progressText">0/20 câu</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+
+        <!-- Question Container -->
+        <div id="questionContainer"></div>
+
+        <!-- Navigation Buttons -->
+        <div class="nav-buttons">
+            <button class="btn-prev" id="prevBtn" onclick="prevQuestion()">
+                <i class="fas fa-arrow-left"></i> Câu trước
+            </button>
+            <button class="btn-next" id="nextBtn" onclick="nextQuestion()">
+                Câu sau <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="resultModal" class="result-modal">
+        <div class="result-card" id="resultCard"></div>
+    </div>
+
+    <footer>
+        <div class="footer-bottom">
+            <p>&copy; 2024 CareerGuide - Hệ thống tư vấn tuyển dụng và định hướng nghề nghiệp cho sinh viên HTTT</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast"></div>
+    <script src="js/main.js"></script>
+    <!-- <script src="js/api.js"></script>  -->
+    <script src="js/auth.js"></script>
+
+    <script>
+        // ========== MBTI QUESTIONS (20 câu) ==========
+        const questions = [
+            { text: "Bạn thường cảm thấy tràn đầy năng lượng hơn khi:", options: ["Ở một mình hoặc với vài người bạn thân", "Tham gia các buổi tiệc đông người"], trait: ["I", "E"] },
+            { text: "Khi học một công nghệ mới, bạn thích:", options: ["Đọc tài liệu chi tiết và hiểu rõ lý thuyết trước", "Bắt tay vào làm ngay để khám phá"], trait: ["S", "N"] },
+            { text: "Khi đưa ra quyết định, bạn dựa vào:", options: ["Logic và phân tích khách quan", "Cảm xúc và giá trị cá nhân"], trait: ["T", "F"] },
+            { text: "Bạn thích làm việc theo:", options: ["Kế hoạch cụ thể và deadline rõ ràng", "Linh hoạt và thích ứng với tình huống"], trait: ["J", "P"] },
+            { text: "Trong team project, bạn thường:", options: ["Làm việc độc lập và tập trung vào phần việc của mình", "Thường xuyên trao đổi và làm việc nhóm"], trait: ["I", "E"] },
+            { text: "Khi debug, bạn:", options: ["Xem xét từng dòng code một cách có hệ thống", "Suy luận các khả năng và thử nghiệm nhanh"], trait: ["S", "N"] },
+            { text: "Bạn đánh giá cao điều gì nhất ở đồng nghiệp?", options: ["Sự chính xác và đáng tin cậy", "Sự sáng tạo và linh hoạt"], trait: ["S", "N"] },
+            { text: "Bạn thường xử lý xung đột bằng cách:", options: ["Phân tích vấn đề một cách logic", "Cảm thông và tìm giải pháp hài hòa"], trait: ["T", "F"] },
+            { text: "Bạn thích môi trường làm việc:", options: ["Có cấu trúc và quy trình rõ ràng", "Tự do và sáng tạo"], trait: ["J", "P"] },
+            { text: "Sau một ngày làm việc mệt mỏi, bạn muốn:", options: ["Ở nhà thư giãn một mình", "Đi chơi với bạn bè để xả stress"], trait: ["I", "E"] },
+            { text: "Bạn thích đọc loại sách nào?", options: ["Sách hướng dẫn, thực tế", "Sách về ý tưởng, triết lý"], trait: ["S", "N"] },
+            { text: "Khi có ý kiến trái chiều, bạn:", options: ["Bảo vệ quan điểm của mình", "Lắng nghe và cân nhắc"], trait: ["T", "F"] },
+            { text: "Bạn thường lên kế hoạch cho:", options: ["Mọi việc trong ngày", "Chỉ những việc quan trọng"], trait: ["J", "P"] },
+            { text: "Bạn cảm thấy thoải mái nhất khi:", options: ["Ở nơi quen thuộc", "Khám phá địa điểm mới"], trait: ["I", "E"] },
+            { text: "Bạn tin tưởng vào:", options: ["Kinh nghiệm thực tế", "Trực giác và cảm nhận"], trait: ["S", "N"] },
+            { text: "Bạn thường đưa ra quyết định dựa trên:", options: ["Nguyên tắc và logic", "Cảm xúc và con người"], trait: ["T", "F"] },
+            { text: "Bạn thích kết thúc công việc:", options: ["Trước deadline để có thời gian kiểm tra", "Đúng deadline, có thể hơi gấp"], trait: ["J", "P"] },
+            { text: "Bạn thích làm việc trong nhóm:", options: ["Nhóm nhỏ và thân thiết", "Nhóm lớn và đa dạng"], trait: ["I", "E"] },
+            { text: "Bạn học tốt nhất qua:", options: ["Thực hành và làm mẫu", "Suy luận và khám phá"], trait: ["S", "N"] },
+            { text: "Điều quan trọng nhất với bạn trong công việc là:", options: ["Hiệu quả và kết quả", "Mối quan hệ và sự hài lòng"], trait: ["T", "F"] }
+        ];
+
+        let currentQuestion = 0;
+        let answers = new Array(20).fill(null);
+
+        // Load câu hỏi
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            let html = `
+                <div class="question-card">
+                    <div class="question-header">
+                        <div class="question-number">Câu ${currentQuestion + 1}/${questions.length}</div>
+                    </div>
+                    <div class="question-text">${q.text}</div>
+                    <div class="options">
+            `;
+
+            q.options.forEach((opt, idx) => {
+                const isSelected = answers[currentQuestion] === idx;
+                html += `
+                    <div class="option ${isSelected ? 'selected' : ''}" onclick="selectOption(${idx})">
+                        <div class="option-radio"></div>
+                        <div class="option-text">${opt}</div>
+                    </div>
+                `;
+            });
+
+            html += `</div></div>`;
+            document.getElementById('questionContainer').innerHTML = html;
+
+            // Update progress
+            const answeredCount = answers.filter(a => a !== null).length;
+            const progressPercent = (answeredCount / questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+            document.getElementById('progressText').textContent = `${answeredCount}/${questions.length} câu`;
+
+            // Update buttons
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            const nextBtn = document.getElementById('nextBtn');
+            nextBtn.innerHTML = currentQuestion === questions.length - 1 ? 'Xem kết quả <i class="fas fa-chart-line"></i>' : 'Câu sau <i class="fas fa-arrow-right"></i>';
+        }
+
+        function selectOption(optionIndex) {
+            answers[currentQuestion] = optionIndex;
+            loadQuestion();
+        }
+
+        function nextQuestion() {
+            if (answers[currentQuestion] === null) {
+                showToast('Vui lòng chọn đáp án trước khi tiếp tục!', 'warning');
+                return;
+            }
+
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                calculateResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function calculateResult() {
+            if (answers.some(a => a === null)) {
+                showToast('Vui lòng trả lời tất cả các câu hỏi!', 'warning');
+                return;
+            }
+
+            let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+
+            questions.forEach((q, i) => {
+                const trait = q.trait[answers[i]];
+                scores[trait]++;
+            });
+
+            const type = [
+                scores.E > scores.I ? 'E' : 'I',
+                scores.S > scores.N ? 'S' : 'N',
+                scores.T > scores.F ? 'T' : 'F',
+                scores.J > scores.P ? 'J' : 'P'
+            ].join('');
+
+            showResult(type);
+        }
+
+        function showResult(type) {
+            const descriptions = {
+                'INTJ': { name: 'Nhà chiến lược', desc: 'Bạn là người có tầm nhìn xa, thích lập kế hoạch và giải quyết vấn đề phức tạp.', careers: ['Solution Architect', 'Data Scientist', 'IT Strategist'] },
+                'INTP': { name: 'Nhà tư duy', desc: 'Bạn thích phân tích, tìm hiểu nguyên lý và giải quyết vấn đề logic.', careers: ['Software Architect', 'Research Scientist', 'System Analyst'] },
+                'ENTJ': { name: 'Nhà lãnh đạo', desc: 'Bạn có khả năng tổ chức, lãnh đạo và định hướng chiến lược tốt.', careers: ['IT Director', 'Project Manager', 'Tech Lead'] },
+                'ENTP': { name: 'Người tranh luận', desc: 'Bạn thích thử thách, sáng tạo và tìm giải pháp mới.', careers: ['Innovation Manager', 'Product Manager', 'Solution Consultant'] },
+                'INFJ': { name: 'Người cố vấn', desc: 'Bạn quan tâm đến sự phát triển của người khác và có tầm nhìn sâu sắc.', careers: ['UX Designer', 'Business Analyst', 'Product Owner'] },
+                'INFP': { name: 'Người lý tưởng hóa', desc: 'Bạn sáng tạo, theo đuổi giá trị cá nhân và luôn hướng đến điều tốt đẹp.', careers: ['UI Designer', 'Frontend Developer', 'Content Creator'] },
+                'ENFJ': { name: 'Người truyền cảm hứng', desc: 'Bạn có khả năng giao tiếp và dẫn dắt người khác.', careers: ['Scrum Master', 'Team Lead', 'IT Trainer'] },
+                'ENFP': { name: 'Người khám phá', desc: 'Bạn nhiệt huyết, sáng tạo và thích khám phá những điều mới.', careers: ['Product Manager', 'Marketing Manager', 'Creative Technologist'] },
+                'ISTJ': { name: 'Người trách nhiệm', desc: 'Bạn thực tế, logic và có trách nhiệm cao.', careers: ['Database Admin', 'System Analyst', 'QA'] },
+                'ISFJ': { name: 'Người tận tụy', desc: 'Bạn chu đáo, tỉ mỉ và luôn hỗ trợ người khác.', careers: ['Technical Support', 'IT Operations', 'Documentation'] },
+                'ESTJ': { name: 'Người điều hành', desc: 'Bạn có khả năng tổ chức và quản lý xuất sắc.', careers: ['Project Manager', 'IT Manager', 'Operations Manager'] },
+                'ESFJ': { name: 'Người hợp tác', desc: 'Bạn hòa đồng, quan tâm đến người khác và thích làm việc nhóm.', careers: ['Customer Success', 'IT Consultant', 'Sales Engineer'] },
+                'ISTP': { name: 'Người kỹ thuật', desc: 'Bạn thích tìm hiểu cách mọi thứ hoạt động và giải quyết vấn đề thực tế.', careers: ['Network Engineer', 'Security Specialist', 'DevOps'] },
+                'ISFP': { name: 'Người nghệ sĩ', desc: 'Bạn sáng tạo, nhạy cảm và thích thể hiện bản thân.', careers: ['Graphic Designer', 'Frontend Developer', 'Multimedia'] },
+                'ESTP': { name: 'Người thực thi', desc: 'Bạn năng động, thích thử thách và giải quyết vấn đề thực tế.', careers: ['Sales Engineer', 'IT Consultant', 'System Admin'] },
+                'ESFP': { name: 'Người trình diễn', desc: 'Bạn vui vẻ, hòa đồng và thích làm việc với mọi người.', careers: ['Tech Support', 'IT Trainer', 'Community Manager'] }
+            };
+
+            const result = descriptions[type] || {
+                name: type,
+                desc: 'Bạn có sự kết hợp độc đáo của nhiều tính cách.',
+                careers: ['IT Consultant', 'Business Analyst', 'Project Manager']
+            };
+
+            const modal = document.getElementById('resultModal');
+            const resultCard = document.getElementById('resultCard');
+
+            resultCard.innerHTML = `
+                <div class="result-header">
+                    <div class="result-badge">Kết quả trắc nghiệm MBTI</div>
+                    <div class="result-type">${type}</div>
+                    <div class="result-name">${result.name}</div>
+                </div>
+                <div class="result-body">
+                    <div class="result-description">
+                        <i class="fas fa-quote-left" style="margin-right: 0.5rem; color: #1e3c72;"></i>
+                        ${result.desc}
+                    </div>
+
+                    <div class="result-section">
+                        <h4><i class="fas fa-briefcase"></i> Nghề nghiệp phù hợp</h4>
+                        <div class="career-tags">
+                            ${result.careers.map(career => `<span class="career-tag">${career}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="result-actions">
+                        <button class="btn-save-result" onclick="saveResult('${type}', '${result.careers.join(', ')}')">
+                            <i class="fas fa-save"></i> Lưu kết quả
+                        </button>
+                        <button class="btn-close-result" onclick="closeResultModal()">
+                            <i class="fas fa-times"></i> Đóng
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            modal.style.display = 'flex';
+        }
+
+        function saveResult(type, careers) {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!user) {
+                showToast('Vui lòng đăng nhập để lưu kết quả!', 'warning');
+                setTimeout(() => window.location.href = 'login.html', 1500);
+                return;
+            }
+
+            const mbtiResults = JSON.parse(localStorage.getItem('mbtiResults')) || [];
+            const existingIndex = mbtiResults.findIndex(r => r.user_id === user.id);
+            const newResult = {
+                user_id: user.id,
+                type: type,
+                suggestions: careers,
+                created_at: new Date().toISOString()
+            };
+
+            if (existingIndex !== -1) {
+                mbtiResults[existingIndex] = newResult;
+            } else {
+                mbtiResults.push(newResult);
+            }
+            localStorage.setItem('mbtiResults', JSON.stringify(mbtiResults));
+
+            showToast('Đã lưu kết quả thành công!', 'success');
+            closeResultModal();
+        }
+
+        function closeResultModal() {
+            document.getElementById('resultModal').style.display = 'none';
+        }
+
+        function showToast(message, type) {
+            let toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Khởi tạo
+        loadQuestion();
+    </script>
+</body>
+
+</html>

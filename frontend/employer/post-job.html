@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng tin tuyển dụng - CareerGuide</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/employer.css">
+    <style>
+        .post-job-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+        }
+
+        .skills-input {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .skill-tag {
+            background: var(--gray-light);
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            display: inline-block;
+            margin: 0.2rem;
+        }
+
+        .btn-submit {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="employer-container">
+        <aside class="employer-sidebar">
+            <div class="sidebar-header">
+                <div class="logo">Career<span>Guide</span></div>
+                <p>Nhà tuyển dụng</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html">📊 Dashboard</a></li>
+                    <li><a href="post-job.html" class="active">📝 Đăng tin</a></li>
+                    <li><a href="manage-jobs.html">💼 Quản lý tin</a></li>
+                    <li><a href="applications.html">📋 Hồ sơ</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer"><button onclick="logout()" class="btn-logout-sidebar">🚪 Đăng xuất</button>
+            </div>
+        </aside>
+        <main class="employer-main">
+            <h1>Đăng tin tuyển dụng</h1>
+            <form class="post-job-form" onsubmit="postJob(event)">
+                <div class="form-row">
+                    <div class="form-group"><label>Tiêu đề *</label><input type="text" id="title" required></div>
+                    <div class="form-group"><label>Danh mục</label><select id="category">
+                            <option value="ba">BA</option>
+                            <option value="tester">Tester</option>
+                            <option value="dev">Developer</option>
+                            <option value="dba">DBA</option>
+                            <option value="pm">PM</option>
+                        </select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Hình thức</label><select id="type">
+                            <option value="fulltime">Full-time</option>
+                            <option value="parttime">Part-time</option>
+                            <option value="internship">Thực tập</option>
+                        </select></div>
+                    <div class="form-group"><label>Địa điểm</label><input type="text" id="location"
+                            placeholder="Hà Nội"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Mức lương</label><input type="text" id="salary"
+                            placeholder="10-15 triệu"></div>
+                    <div class="form-group"><label>Hạn nộp</label><input type="date" id="deadline"></div>
+                </div>
+                <div class="form-group"><label>Mô tả công việc</label><textarea id="description" rows="5"
+                        required></textarea></div>
+                <div class="form-group"><label>Yêu cầu</label><textarea id="requirements" rows="5" required></textarea>
+                </div>
+                <div class="form-group"><label>Kỹ năng</label>
+                    <div class="skills-input"><input type="text" id="skillInput" placeholder="Nhập kỹ năng"><button
+                            type="button" onclick="addSkill()">+</button></div>
+                    <div id="skillsTags"></div>
+                </div>
+                <div class="form-group"><label><input type="checkbox" id="urgent"> Tuyển gấp</label></div>
+                <button type="submit" class="btn-submit">📢 Đăng tin</button>
+            </form>
+        </main>
+    </div>
+    <script src="../js/main.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        let skills = [];
+        function addSkill() { const s = document.getElementById('skillInput').value.trim(); if (s && !skills.includes(s)) { skills.push(s); updateSkills(); } document.getElementById('skillInput').value = ''; }
+        function updateSkills() { document.getElementById('skillsTags').innerHTML = skills.map(s => `<span class="skill-tag">${s}<button onclick="removeSkill('${s}')">×</button></span>`).join(''); }
+        function removeSkill(s) { skills = skills.filter(x => x !== s); updateSkills(); }
+        function postJob(e) {
+            e.preventDefault(); const user = JSON.parse(sessionStorage.getItem('currentUser')); if (!user) { alert('Vui lòng đăng nhập'); return; }
+            const job = { id: Date.now(), title: document.getElementById('title').value, category: document.getElementById('category').value, type: document.getElementById('type').value, location: document.getElementById('location').value, salary_display: document.getElementById('salary').value, description: document.getElementById('description').value, requirements: document.getElementById('requirements').value, skills: skills, company_id: user.id, company_name: user.company_name || user.full_name, is_active: true, is_urgent: document.getElementById('urgent').checked, created_at: new Date().toISOString(), views: 0, applications_count: 0 };
+            const jobs = JSON.parse(localStorage.getItem('jobs')) || []; jobs.push(job); localStorage.setItem('jobs', JSON.stringify(jobs)); showToast('Đăng tin thành công!', 'success'); setTimeout(() => window.location.href = 'manage-jobs.html', 1500);
+        }
+    </script>
+</body>
+
+</html>

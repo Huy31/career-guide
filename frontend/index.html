@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerGuide - Định hướng nghề nghiệp HTTT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<body>
+    <header>
+        <div class="logo" onclick="window.location.href='index.html'">Career<span>Guide</span></div>
+        <nav>
+            <ul>
+                <li><a href="index.html" class="active">Trang chủ</a></li>
+                <li><a href="jobs.html">Việc làm</a></li>
+                <li><a href="mbti-test.html">Test MBTI</a></li>
+                <li><a href="ai-chat.html">AI Assistant</a></li>
+            </ul>
+        </nav>
+        <div class="auth-buttons" id="authButtons">
+            <button class="btn-login" onclick="window.location.href='login.html'">Đăng nhập</button>
+            <button class="btn-register" onclick="window.location.href='register.html'">Đăng ký</button>
+        </div>
+    </header>
+
+    <section class="banner">
+        <div class="banner-content">
+            <div class="banner-badge">🌟 Nền tảng số 1 cho sinh viên HTTT</div>
+            <h1>Định hướng nghề nghiệp<br><span class="gradient-text">thông minh cùng AI</span></h1>
+            <p>Khám phá lộ trình sự nghiệp phù hợp với bạn trong lĩnh vực Hệ thống thông tin</p>
+
+            <div class="search-box">
+                <div class="search-icon">🔍</div>
+                <input type="text" placeholder="Nhập vị trí mong muốn (BA, Tester, Developer...)" id="searchInput">
+                <button onclick="searchJobs()">Tìm kiếm ngay</button>
+            </div>
+
+            <div class="banner-stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="jobCount">0</div>
+                    <div class="stat-label">Việc làm IT</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="companyCount">0</div>
+                    <div class="stat-label">Công ty</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="userCount">0</div>
+                    <div class="stat-label">Sinh viên</div>
+                </div>
+            </div>
+        </div>
+        <div class="banner-image">
+            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80"
+                alt="Team làm việc">
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="section-title">
+            <h2>Tính năng <span class="gradient-text">dành riêng</span></h2>
+            <p>Không chỉ tìm việc, chúng tôi giúp bạn xây dựng lộ trình sự nghiệp bài bản</p>
+        </div>
+        <div class="feature-grid">
+            <div class="feature-card" onclick="window.location.href='mbti-test.html'">
+                <div class="feature-icon">🎯</div>
+                <h3>Test định hướng MBTI</h3>
+                <p>Khám phá tính cách và nghề nghiệp phù hợp với bạn trong ngành HTTT</p>
+                <div class="feature-link">Làm test ngay →</div>
+            </div>
+            <div class="feature-card" onclick="window.location.href='create-cv.html'">
+                <div class="feature-icon">📄</div>
+                <h3>Tạo CV chuyên nghiệp</h3>
+                <p>Xây dựng CV ấn tượng với các mẫu được thiết kế riêng cho sinh viên IT</p>
+                <div class="feature-link">Tạo CV ngay →</div>
+            </div>
+            <div class="feature-card" onclick="window.location.href='ai-chat.html'">
+                <div class="feature-icon">🤖</div>
+                <h3>AI Career Assistant</h3>
+                <p>Trò chuyện với AI để được tư vấn lộ trình học tập và nghề nghiệp 24/7</p>
+                <div class="feature-link">Hỏi AI ngay →</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="hot-jobs">
+        <div class="section-title">
+            <h2>Việc làm <span class="gradient-text">hot nhất</span></h2>
+            <p>Cơ hội việc làm hấp dẫn từ các công ty công nghệ hàng đầu</p>
+        </div>
+
+        <div class="job-filters">
+            <button class="filter-btn active" data-category="all">✨ Tất cả</button>
+            <button class="filter-btn" data-category="ba">📊 Business Analyst</button>
+            <button class="filter-btn" data-category="tester">🧪 Tester</button>
+            <button class="filter-btn" data-category="dev">💻 Developer</button>
+            <button class="filter-btn" data-category="dba">🗄️ Database</button>
+            <button class="filter-btn" data-category="pm">📋 Project Manager</button>
+        </div>
+
+        <div class="job-grid" id="jobGrid">
+            <div class="loading-spinner">Đang tải việc làm...</div>
+        </div>
+
+        <div class="view-more">
+            <button onclick="window.location.href='jobs.html'" class="btn-view-more">
+                Xem tất cả việc làm <span>→</span>
+            </button>
+        </div>
+    </section>
+
+    <section class="testimonials">
+        <div class="section-title">
+            <h2>Cựu sinh viên <span class="gradient-text">thành công</span></h2>
+            <p>Hành trình nghề nghiệp của các anh chị đi trước</p>
+        </div>
+        <div class="testimonial-grid">
+            <div class="testimonial-card">
+                <div class="testimonial-avatar">👩‍💻</div>
+                <h4>Nguyễn Thị Hương</h4>
+                <p class="testimonial-position">Business Analyst tại FPT Software</p>
+                <p class="testimonial-text">"Nhờ CareerGuide, mình đã tìm được định hướng BA phù hợp và có công việc như
+                    mơ ước."</p>
+                <div class="testimonial-rating">★★★★★</div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-avatar">👨‍💻</div>
+                <h4>Trần Văn Nam</h4>
+                <p class="testimonial-position">Java Developer tại Viettel</p>
+                <p class="testimonial-text">"Các bài test MBTI và tư vấn lộ trình học tập rất hữu ích cho mình trong 4
+                    năm đại học."</p>
+                <div class="testimonial-rating">★★★★★</div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-avatar">👩‍🔧</div>
+                <h4>Lê Thị Mai</h4>
+                <p class="testimonial-position">Tester tại VNG</p>
+                <p class="testimonial-text">"Mình đã apply thành công vị trí Tester thông qua kênh việc làm của
+                    CareerGuide."</p>
+                <div class="testimonial-rating">★★★★☆</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="newsletter">
+        <div class="newsletter-content">
+            <div class="newsletter-icon">📧</div>
+            <h2>Đừng bỏ lỡ cơ hội việc làm hấp dẫn</h2>
+            <p>Nhận thông báo việc làm phù hợp với kỹ năng của bạn</p>
+            <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+                <input type="email" placeholder="Nhập email của bạn" id="newsletterEmail" required>
+                <button type="submit">Đăng ký ngay</button>
+            </form>
+            <p class="newsletter-note">✉️ Chúng tôi không spam, chỉ gửi việc làm phù hợp</p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="logo">Career<span>Guide</span></div>
+                <p>Nền tảng định hướng và kết nối việc làm hàng đầu cho sinh viên Hệ thống thông tin</p>
+                <div class="contact-info">
+                    <p>📞 0325720367</p>
+                    <p>✉️ huy351587@gmail.com</p>
+                    <p>🏠 Hà Nội, Việt Nam</p>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Liên kết nhanh</h3>
+                <ul>
+                    <li><a href="index.html">Trang chủ</a></li>
+                    <li><a href="jobs.html">Việc làm</a></li>
+                    <li><a href="mbti-test.html">Test MBTI</a></li>
+                    <li><a href="ai-chat.html">AI Assistant</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Dành cho doanh nghiệp</h3>
+                <ul>
+                    <li><a href="employer/dashboard.html">Đăng tin tuyển dụng</a></li>
+                    <li><a href="#">Tìm kiếm ứng viên</a></li>
+                    <li><a href="#">Hợp tác với chúng tôi</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Theo dõi chúng tôi</h3>
+                <div class="social-links">
+                    <a href="https://web.facebook.com/chan.huy.7758235">📘</a>
+                    <a href="#">💼</a>
+                    <a href="#">📷</a>
+                    <a href="#">🐦</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 CareerGuide. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/main.js"></script>
+    <!-- <script src="js/api.js"></script> -->
+    <script src="js/auth.js"></script>
+    <script src="js/jobs.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            loadJobs({ limit: 6 });
+            loadStats();
+
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') searchJobs();
+                });
+            }
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    const category = this.dataset.category;
+                    loadJobs({ category, limit: 6 });
+                });
+            });
+        });
+
+        function loadStats() {
+            const jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+            document.getElementById('jobCount').textContent = jobs.length;
+            document.getElementById('companyCount').textContent = '200+';
+            document.getElementById('userCount').textContent = '1000+';
+        }
+
+        function searchJobs() {
+            const keyword = document.getElementById('searchInput').value;
+            if (keyword) {
+                window.location.href = `jobs.html?search=${encodeURIComponent(keyword)}`;
+            }
+        }
+
+        function subscribeNewsletter(event) {
+            event.preventDefault();
+            const email = document.getElementById('newsletterEmail').value;
+            showToast('Đăng ký nhận tin thành công!', 'success');
+            document.getElementById('newsletterEmail').value = '';
+        }
+    </script>
+</body>
+
+</html>

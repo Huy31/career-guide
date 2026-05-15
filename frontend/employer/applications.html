@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Hồ sơ ứng tuyển - CareerGuide</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/employer.css">
+</head>
+
+<body>
+    <div class="employer-container">
+        <aside class="employer-sidebar">
+            <div class="sidebar-header">
+                <div class="logo">Career<span>Guide</span></div>
+                <p>Nhà tuyển dụng</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html">📊 Dashboard</a></li>
+                    <li><a href="post-job.html">📝 Đăng tin</a></li>
+                    <li><a href="manage-jobs.html">💼 Quản lý tin</a></li>
+                    <li><a href="applications.html" class="active">📋 Hồ sơ</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer"><button onclick="logout()" class="btn-logout-sidebar">🚪 Đăng xuất</button>
+            </div>
+        </aside>
+        <main class="employer-main">
+            <h1>Hồ sơ ứng tuyển</h1>
+            <div id="appsList"></div>
+        </main>
+    </div>
+    <script src="../js/main.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        function loadApplications() { const user = JSON.parse(sessionStorage.getItem('currentUser')); if (!user) return; const jobs = JSON.parse(localStorage.getItem('jobs')) || []; const myJobs = jobs.filter(j => j.company_id === user.id); const applications = JSON.parse(localStorage.getItem('applications')) || []; const myApps = applications.filter(app => myJobs.some(j => j.id === app.job_id)); displayApps(myApps); }
+        function displayApps(apps) {
+            const container = document.getElementById('appsList'); if (!apps.length) { container.innerHTML = '<p>Chưa có hồ sơ ứng tuyển</p>'; return; }
+            container.innerHTML = apps.map(app => `<div class="application-item"><div><strong>${app.user_name || 'Ứng viên'}</strong><br>${app.job_title}<br><small>${timeAgo(app.applied_at)}</small></div><div><span class="status-badge ${app.status}">${app.status === 'pending' ? 'Chờ xử lý' : app.status}</span><button onclick="updateStatus(${app.id},'approved')">✓ Duyệt</button><button onclick="updateStatus(${app.id},'rejected')">✗ Từ chối</button></div></div>`).join('');
+        }
+        function updateStatus(appId, status) { const apps = JSON.parse(localStorage.getItem('applications')) || []; const index = apps.findIndex(a => a.id === appId); if (index !== -1) { apps[index].status = status; localStorage.setItem('applications', JSON.stringify(apps)); loadApplications(); showToast(`Đã ${status === 'approved' ? 'duyệt' : 'từ chối'} hồ sơ`, 'success'); } }
+        document.addEventListener('DOMContentLoaded', loadApplications);
+    </script>
+</body>
+
+</html>

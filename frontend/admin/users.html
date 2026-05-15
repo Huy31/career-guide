@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý người dùng - CareerGuide</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/sidebar.css">   
+</head>
+
+<body>
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <div class="logo">Career<span>Guide</span></div>
+                <p>Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html"><span class="icon">📊</span><span>Dashboard</span></a></li>
+                    <li><a href="users.html" class="active"><span class="icon">👥</span><span>Quản lý người
+                                dùng</span></a></li>
+                    <li><a href="jobs.html"><span class="icon">💼</span><span>Quản lý việc làm</span></a></li>
+                    <li><a href="reports.html"><span class="icon">📈</span><span>Báo cáo</span></a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="btn-logout-sidebar"><span class="icon">🚪</span><span>Đăng
+                        xuất</span></button>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>👥 Quản lý người dùng</h1>
+                <button class="btn-add" onclick="openAddModal()">➕ Thêm người dùng</button>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Tìm kiếm theo tên, email..." onkeyup="filterUsers()">
+                <select id="roleFilter" class="filter-select" onchange="filterUsers()">
+                    <option value="">Tất cả vai trò</option>
+                    <option value="user">Sinh viên</option>
+                    <option value="employer">Nhà tuyển dụng</option>
+                    <option value="admin">Admin</option>
+                </select>
+                <select id="statusFilter" class="filter-select" onchange="filterUsers()">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="active">Hoạt động</option>
+                    <option value="inactive">Đã khóa</option>
+                </select>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Người dùng</th>
+                        <th>Email</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày đăng ký</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTable"></tbody>
+            </table>
+        </main>
+    </div>
+
+    <!-- Modal Thêm/Sửa người dùng -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Thêm người dùng</h2>
+                <span class="modal-close" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="userForm" onsubmit="saveUser(event)">
+                <input type="hidden" id="userId">
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Tên đăng nhập *</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Họ tên</label>
+                    <input type="text" id="fullName">
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu <span id="passwordRequired">*</span></label>
+                    <input type="password" id="password">
+                </div>
+                <div class="form-group">
+                    <label>Vai trò</label>
+                    <select id="role">
+                        <option value="user">Sinh viên</option>
+                        <option value="employer">Nhà tuyển dụng</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Số điện thoại</label>
+                    <input type="text" id="phone">
+                </div>
+                <div class="form-group">
+                    <label>Địa chỉ</label>
+                    <textarea id="address" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Lưu</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        let allUsers = [];
+        let editingId = null;
+
+        // ========== KHỞI TẠO DỮ LIỆU MẪU (NẾU CHƯA CÓ) ==========
+        function initMockData() {
+            if (!localStorage.getItem('users')) {
+                const users = [
+                    {
+                        id: 1,
+                        email: 'admin@careerguide.vn',
+                        username: 'admin',
+                        full_name: 'Quản trị viên',
+                        password: '123456',
+                        role: 'admin',
+                        phone: '0123456789',
+                        address: 'Hà Nội',
+                        is_active: true,
+                        created_at: new Date().toISOString()
+                    },
+                    {
+                        id: 2,
+                        email: 'employer@fpt.com',
+                        username: 'fpt',
+                        full_name: 'FPT Software',
+                        password: '123456',
+                        role: 'employer',
+                        company_name: 'FPT Software',
+                        phone: '02437689999',
+                        address: 'Hà Nội',
+                        is_active: true,
+                        created_at: new Date().toISOString()
+                    },
+                    {
+                        id: 3,
+                        email: 'user@example.com',
+                        username: 'user',
+                        full_name: 'Nguyễn Văn A',
+                        password: '123456',
+                        role: 'user',
+                        phone: '0987654321',
+                        address: 'Hà Nội',
+                        is_active: true,
+                        created_at: new Date().toISOString()
+                    }
+                ];
+                localStorage.setItem('users', JSON.stringify(users));
+                console.log('✅ Đã khởi tạo dữ liệu mẫu users');
+            }
+
+            if (!localStorage.getItem('jobs')) {
+                const jobs = [
+                    {
+                        id: 1,
+                        title: 'Business Analyst',
+                        company_name: 'FPT Software',
+                        location: 'Hà Nội',
+                        salary_display: '12-18 triệu',
+                        description: 'Phân tích nghiệp vụ...',
+                        requirements: 'SQL, UML, Agile...',
+                        skills: ['SQL', 'UML', 'Agile'],
+                        category: 'ba',
+                        type: 'fulltime',
+                        is_active: true,
+                        created_at: new Date().toISOString(),
+                        views: 0,
+                        applications_count: 0
+                    }
+                ];
+                localStorage.setItem('jobs', JSON.stringify(jobs));
+                console.log('✅ Đã khởi tạo dữ liệu mẫu jobs');
+            }
+
+            if (!localStorage.getItem('applications')) {
+                localStorage.setItem('applications', JSON.stringify([]));
+            }
+
+            if (!localStorage.getItem('savedJobs')) {
+                localStorage.setItem('savedJobs', JSON.stringify([]));
+            }
+        }
+
+        // Gọi khởi tạo dữ liệu ngay khi load
+        initMockData();
+
+        // Load users from localStorage
+        function loadUsers() {
+            allUsers = JSON.parse(localStorage.getItem('users')) || [];
+            filterUsers();
+        }
+
+        // Filter and display users
+        function filterUsers() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const role = document.getElementById('roleFilter').value;
+            const status = document.getElementById('statusFilter').value;
+
+            let filtered = allUsers.filter(user => {
+                const matchSearch = (user.full_name || '').toLowerCase().includes(search) ||
+                    user.username.toLowerCase().includes(search) ||
+                    user.email.toLowerCase().includes(search);
+                const matchRole = !role || user.role === role;
+                const matchStatus = !status || (status === 'active' ? user.is_active !== false : user.is_active === false);
+                return matchSearch && matchRole && matchStatus;
+            });
+
+            displayUsers(filtered);
+        }
+
+        // Display users in table (CÓ ĐỦ 3 NÚT: SỬA, XÓA, KHÓA/MỞ)
+        function displayUsers(users) {
+            const container = document.getElementById('usersTable');
+            if (!users.length) {
+                container.innerHTML = '<tr><td colspan="7" style="text-align:center">Không có dữ liệu</td></tr>';
+                return;
+            }
+
+            container.innerHTML = users.map(user => {
+                const isActive = user.is_active !== false;
+                return `
+                    <tr>
+                        <td>#${user.id}</td>
+                        <td><strong>${user.full_name || user.username}</strong></td>
+                        <td>${user.email}</td>
+                        <td>${user.role === 'admin' ? 'Admin' : user.role === 'employer' ? 'Tuyển dụng' : 'Sinh viên'}</td>
+                        <td><span class="status-badge ${isActive ? 'active' : 'inactive'}">${isActive ? 'Hoạt động' : 'Đã khóa'}</span></td>
+                        <td>${formatDate(user.created_at)}</td>
+                        <td>
+                            <button class="action-btn btn-edit" onclick="openEditModal(${user.id})">✏️ Sửa</button>
+                            <button class="action-btn btn-delete" onclick="deleteUser(${user.id})">🗑️ Xóa</button>
+                            ${user.role !== 'admin' ?
+                        `<button class="action-btn ${isActive ? 'btn-block' : 'btn-unblock'}" onclick="toggleUserStatus(${user.id})">
+                                    ${isActive ? '🔒 Khóa' : '🔓 Mở'}
+                                </button>` : ''
+                    }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Open add modal
+        function openAddModal() {
+            editingId = null;
+            document.getElementById('modalTitle').textContent = 'Thêm người dùng';
+            document.getElementById('userForm').reset();
+            document.getElementById('userId').value = '';
+            document.getElementById('passwordRequired').textContent = '*';
+            document.getElementById('password').required = true;
+            document.getElementById('userModal').style.display = 'flex';
+        }
+
+        // Open edit modal
+        function openEditModal(id) {
+            const user = allUsers.find(u => u.id === id);
+            if (!user) return;
+
+            editingId = id;
+            document.getElementById('modalTitle').textContent = 'Sửa người dùng';
+            document.getElementById('userId').value = user.id;
+            document.getElementById('email').value = user.email;
+            document.getElementById('username').value = user.username;
+            document.getElementById('fullName').value = user.full_name || '';
+            document.getElementById('role').value = user.role;
+            document.getElementById('phone').value = user.phone || '';
+            document.getElementById('address').value = user.address || '';
+            document.getElementById('password').value = '';
+            document.getElementById('password').required = false;
+            document.getElementById('passwordRequired').textContent = '(để trống nếu không đổi)';
+            document.getElementById('userModal').style.display = 'flex';
+        }
+
+        // Save user (add or edit)
+        function saveUser(event) {
+            event.preventDefault();
+
+            const userData = {
+                email: document.getElementById('email').value,
+                username: document.getElementById('username').value,
+                full_name: document.getElementById('fullName').value,
+                role: document.getElementById('role').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                is_active: true,
+                created_at: new Date().toISOString()
+            };
+
+            if (editingId) {
+                // Update existing user
+                const index = allUsers.findIndex(u => u.id === editingId);
+                if (index !== -1) {
+                    const password = document.getElementById('password').value;
+                    allUsers[index] = { ...allUsers[index], ...userData };
+                    if (password) allUsers[index].password = password;
+                    localStorage.setItem('users', JSON.stringify(allUsers));
+                    showToast('Cập nhật người dùng thành công!', 'success');
+                }
+            } else {
+                // Add new user
+                const password = document.getElementById('password').value;
+                if (!password) {
+                    showToast('Vui lòng nhập mật khẩu', 'error');
+                    return;
+                }
+                userData.password = password;
+                userData.id = Date.now();
+                allUsers.push(userData);
+                localStorage.setItem('users', JSON.stringify(allUsers));
+                showToast('Thêm người dùng thành công!', 'success');
+            }
+
+            closeModal();
+            loadUsers();
+        }
+
+        // Delete user
+        function deleteUser(id) {
+            const user = allUsers.find(u => u.id === id);
+            if (user.role === 'admin') {
+                showToast('Không thể xóa tài khoản Admin', 'error');
+                return;
+            }
+
+            if (confirm('Bạn có chắc chắn muốn xóa người dùng này?')) {
+                allUsers = allUsers.filter(u => u.id !== id);
+                localStorage.setItem('users', JSON.stringify(allUsers));
+                loadUsers();
+                showToast('Đã xóa người dùng', 'success');
+            }
+        }
+
+        // Toggle user status (khóa/mở)
+        function toggleUserStatus(userId) {
+            const index = allUsers.findIndex(u => u.id === userId);
+            if (index !== -1 && allUsers[index].role !== 'admin') {
+                allUsers[index].is_active = allUsers[index].is_active === false ? true : false;
+                localStorage.setItem('users', JSON.stringify(allUsers));
+                loadUsers();
+                const newStatus = allUsers[index].is_active ? 'mở khóa' : 'khóa';
+                showToast(`Đã ${newStatus} người dùng`, 'success');
+            }
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('userModal').style.display = 'none';
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            return new Date(dateString).toLocaleDateString('vi-VN');
+        }
+
+        // Logout
+        function logout() {
+            sessionStorage.removeItem('currentUser');
+            window.location.href = '../login.html';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!user || user.role !== 'admin') window.location.href = '../index.html';
+            document.getElementById('adminName').textContent = user.full_name || user.username;
+            loadUsers();
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            const modal = document.getElementById('userModal');
+            if (event.target === modal) closeModal();
+        };
+    </script>
+</body>
+</html>

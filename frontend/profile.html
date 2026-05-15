@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ sơ cá nhân - CareerGuide</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header>
+        <div class="logo" onclick="window.location.href='index.html'">Career<span>Guide</span></div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="jobs.html">Việc làm</a></li>
+                <li><a href="mbti-test.html">Test MBTI</a></li>
+                <li><a href="ai-chat.html">AI Assistant</a></li>
+            </ul>
+        </nav>
+        <div class="auth-buttons" id="authButtons"></div>
+    </header>
+
+    <div class="profile-container">
+        <!-- Sidebar -->
+        <div class="profile-sidebar">
+            <div class="profile-avatar" id="profileAvatar">👤</div>
+            <h3 id="profileName">Đang tải...</h3>
+            <p id="profileEmail"></p>
+
+            <div class="profile-stats">
+                <div class="stat">
+                    <span class="stat-value" id="appliedCount">0</span>
+                    <span class="stat-label">Đã ứng tuyển</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="savedCount">0</span>
+                    <span class="stat-label">Đã lưu</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="cvCount">0</span>
+                    <span class="stat-label">CV đã tạo</span>
+                </div>
+            </div>
+
+            <div class="profile-menu">
+                <button class="menu-item active" onclick="showSection('info')">
+                    <span>📋</span> Thông tin cá nhân
+                </button>
+                <button class="menu-item" onclick="showSection('applications')">
+                    <span>📊</span> Việc đã ứng tuyển
+                </button>
+                <button class="menu-item" onclick="showSection('saved')">
+                    <span>⭐</span> Việc đã lưu
+                </button>
+                <button class="menu-item" onclick="showSection('cvs')">
+                    <span>📄</span> CV của tôi
+                </button>
+                <button class="menu-item" onclick="showSection('mbti')">
+                    <span>🧠</span> Kết quả MBTI
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="profile-content">
+            <!-- Thông tin cá nhân -->
+            <div id="infoSection" class="profile-section active">
+                <h2>📋 Thông tin cá nhân</h2>
+                <form onsubmit="event.preventDefault(); updateProfile()">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>👤 Họ và tên</label>
+                            <input type="text" id="fullName" placeholder="Nhập họ và tên">
+                        </div>
+                        <div class="form-group">
+                            <label>📞 Số điện thoại</label>
+                            <input type="tel" id="phone" placeholder="Nhập số điện thoại">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>📍 Địa chỉ</label>
+                        <input type="text" id="address" placeholder="Nhập địa chỉ">
+                    </div>
+                    <div class="form-group">
+                        <label>📝 Giới thiệu bản thân</label>
+                        <textarea id="bio" rows="4"
+                            placeholder="Viết một đoạn giới thiệu ngắn về bản thân..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>⚡ Kỹ năng (cách nhau bằng dấu phẩy)</label>
+                        <input type="text" id="skills" placeholder="Python, SQL, Java, ...">
+                    </div>
+                    <button type="submit" class="btn-save">💾 Lưu thay đổi</button>
+                </form>
+            </div>
+
+            <!-- Việc đã ứng tuyển -->
+            <div id="applicationsSection" class="profile-section">
+                <h2>📊 Việc đã ứng tuyển</h2>
+                <div id="applicationsList" class="applications-list">
+                    <div class="no-data">Chưa có đơn ứng tuyển nào</div>
+                </div>
+            </div>
+
+            <!-- Việc đã lưu -->
+            <div id="savedSection" class="profile-section">
+                <h2>⭐ Việc đã lưu</h2>
+                <div id="savedList" class="saved-list">
+                    <div class="no-data">Chưa có việc làm nào được lưu</div>
+                </div>
+            </div>
+
+            <!-- CV của tôi -->
+            <div id="cvsSection" class="profile-section">
+                <h2>📄 CV của tôi</h2>
+                <div id="cvsList" class="cvs-list">
+                    <div class="no-data">Chưa có CV nào</div>
+                </div>
+                <button class="btn-create-cv" onclick="window.location.href='create-cv.html'">
+                    + Tạo CV mới
+                </button>
+            </div>
+
+            <!-- Kết quả MBTI -->
+            <div id="mbtiSection" class="profile-section">
+                <h2>🧠 Kết quả trắc nghiệm MBTI</h2>
+                <div id="mbtiResult" class="mbti-result-card">
+                    <div class="no-data">Chưa có kết quả test MBTI. Hãy làm test để khám phá tính cách của bạn!</div>
+                </div>
+                <button class="btn-create-cv" onclick="window.location.href='mbti-test.html'">
+                    🧪 Làm lại bài test
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Về CareerGuide</h3>
+                <p>Nền tảng định hướng nghề nghiệp cho sinh viên HTTT</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 CareerGuide</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/main.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/jobs.js"></script>
+    <script>
+        let userData = null;
+
+        function loadProfile() {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            userData = user;
+
+            // Hiển thị thông tin
+            const displayName = getUserDisplayName(user);
+            document.getElementById('profileName').textContent = displayName;
+            document.getElementById('profileEmail').textContent = user.email;
+
+            // Điền form
+            document.getElementById('fullName').value = user.full_name || '';
+            document.getElementById('phone').value = user.phone || '';
+            document.getElementById('address').value = user.address || '';
+            document.getElementById('bio').value = user.bio || '';
+            document.getElementById('skills').value = (user.skills || []).join(', ');
+
+            // Load stats
+            const applications = getUserApplications();
+            const savedJobs = JSON.parse(localStorage.getItem('savedJobs')) || [];
+            const cvs = JSON.parse(localStorage.getItem('cvs')) || [];
+            const userCvs = cvs.filter(cv => cv.user_id === user.id);
+
+            document.getElementById('appliedCount').textContent = applications.length;
+            document.getElementById('savedCount').textContent = savedJobs.filter(sj => sj.user_id === user.id).length;
+            document.getElementById('cvCount').textContent = userCvs.length;
+
+            // Load applications
+            displayApplications(applications);
+
+            // Load saved jobs
+            displaySavedJobs(savedJobs.filter(sj => sj.user_id === user.id));
+
+            // Load CVs
+            displayCVs(userCvs);
+
+            // Load MBTI result
+            displayMBTI();
+        }
+
+        function displayApplications(applications) {
+            const container = document.getElementById('applicationsList');
+            if (!applications.length) {
+                container.innerHTML = '<div class="no-data">📭 Chưa có đơn ứng tuyển nào</div>';
+                return;
+            }
+
+            container.innerHTML = applications.map(app => `
+                <div class="application-item">
+                    <div>
+                        <strong>${app.job_title}</strong><br>
+                        <small>📅 Ứng tuyển: ${timeAgo(app.applied_at)}</small>
+                    </div>
+                    <span class="application-status status-${app.status}">${getStatusText(app.status)}</span>
+                </div>
+            `).join('');
+        }
+
+        function displaySavedJobs(savedJobs) {
+            const container = document.getElementById('savedList');
+            if (!savedJobs.length) {
+                container.innerHTML = '<div class="no-data">⭐ Chưa có việc làm nào được lưu</div>';
+                return;
+            }
+
+            const jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+            const savedJobsData = savedJobs.map(sj => jobs.find(j => j.id === sj.job_id)).filter(j => j);
+
+            container.innerHTML = savedJobsData.map(job => `
+                <div class="application-item" onclick="window.location.href='job-detail.html?id=${job.id}'" style="cursor: pointer;">
+                    <div>
+                        <strong>${job.title}</strong><br>
+                        <small>🏢 ${job.company_name} - 📍 ${job.location}</small>
+                    </div>
+                    <button class="btn-save-small" onclick="event.stopPropagation(); toggleSaveJob(${job.id}, event)">❤️ Bỏ lưu</button>
+                </div>
+            `).join('');
+        }
+
+        function displayCVs(cvs) {
+            const container = document.getElementById('cvsList');
+            if (!cvs.length) {
+                container.innerHTML = '<div class="no-data">📄 Chưa có CV nào. Hãy tạo CV đầu tiên!</div>';
+                return;
+            }
+
+            container.innerHTML = cvs.map(cv => `
+                <div class="cv-item">
+                    <div>
+                        <strong>📄 ${cv.title}</strong><br>
+                        <small>📅 Cập nhật: ${formatDate(cv.created_at)}</small>
+                    </div>
+                    <div>
+                        <button class="btn-edit" onclick="viewCV(${cv.id})">👁️ Xem</button>
+                        <button class="btn-delete" onclick="deleteCV(${cv.id})">🗑️ Xóa</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayMBTI() {
+            const mbtiResults = JSON.parse(localStorage.getItem('mbtiResults')) || [];
+            const userResult = mbtiResults.find(r => r.user_id === userData.id);
+            const container = document.getElementById('mbtiResult');
+
+            if (!userResult) {
+                container.innerHTML = '<div class="no-data">🧠 Chưa có kết quả test MBTI. Hãy làm test để khám phá tính cách của bạn!</div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="mbti-type">${userResult.type}</div>
+                <div class="mbti-name">${getMBTIName(userResult.type)}</div>
+                <div class="mbti-description">${getMBTIDescription(userResult.type)}</div>
+                <div class="mbti-suggestions">
+                    <strong>💼 Gợi ý nghề nghiệp phù hợp:</strong><br>
+                    ${userResult.suggestions || 'Business Analyst, Developer, Tester, Project Manager'}
+                </div>
+            `;
+        }
+
+        function getMBTIName(type) {
+            const names = {
+                'INTJ': 'Nhà chiến lược',
+                'INTP': 'Nhà tư duy',
+                'ENTJ': 'Nhà lãnh đạo',
+                'ENTP': 'Người tranh luận',
+                'INFJ': 'Người cố vấn',
+                'INFP': 'Người lý tưởng hóa',
+                'ENFJ': 'Người truyền cảm hứng',
+                'ENFP': 'Người khám phá',
+                'ISTJ': 'Người trách nhiệm',
+                'ISFJ': 'Người tận tụy',
+                'ESTJ': 'Người điều hành',
+                'ESFJ': 'Người hợp tác',
+                'ISTP': 'Người kỹ thuật',
+                'ISFP': 'Người nghệ sĩ',
+                'ESTP': 'Người thực thi',
+                'ESFP': 'Người trình diễn'
+            };
+            return names[type] || 'Tính cách độc đáo';
+        }
+
+        function getMBTIDescription(type) {
+            const descriptions = {
+                'INTJ': 'Bạn là người có tầm nhìn xa, thích lập kế hoạch và giải quyết vấn đề phức tạp. Bạn luôn tìm kiếm sự hoàn hảo và hiệu quả.',
+                'INTP': 'Bạn thích phân tích, tìm hiểu nguyên lý và giải quyết vấn đề logic. Bạn luôn tò mò và muốn khám phá những điều mới.',
+                'ENTJ': 'Bạn có khả năng tổ chức, lãnh đạo và định hướng chiến lược tốt. Bạn thích thử thách và luôn hướng đến mục tiêu lớn.',
+                'ENTP': 'Bạn thích thử thách, sáng tạo và tìm giải pháp mới. Bạn là người linh hoạt và thích tranh luận để tìm ra ý tưởng tốt nhất.',
+                'ISTJ': 'Bạn thực tế, logic và có trách nhiệm cao. Bạn là người đáng tin cậy và luôn hoàn thành công việc đúng hạn.'
+            };
+            return descriptions[type] || 'Bạn có sự kết hợp độc đáo của nhiều tính cách, phù hợp với nhiều vị trí trong ngành IT.';
+        }
+
+        function updateProfile() {
+            const updatedUser = {
+                ...userData,
+                full_name: document.getElementById('fullName').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                bio: document.getElementById('bio').value,
+                skills: document.getElementById('skills').value.split(',').map(s => s.trim()).filter(s => s)
+            };
+
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const index = users.findIndex(u => u.id === userData.id);
+            if (index !== -1) {
+                users[index] = { ...users[index], ...updatedUser };
+                localStorage.setItem('users', JSON.stringify(users));
+                sessionStorage.setItem('currentUser', JSON.stringify(updatedUser));
+                userData = updatedUser;
+                document.getElementById('profileName').textContent = getUserDisplayName(updatedUser);
+                showToast('Cập nhật thông tin thành công!', 'success');
+            }
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': '⏳ Chờ xử lý',
+                'approved': '✅ Đã duyệt',
+                'rejected': '❌ Từ chối',
+                'hired': '🎉 Đã nhận việc'
+            };
+            return statusMap[status] || status;
+        }
+
+        function showSection(section) {
+            document.querySelectorAll('.profile-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(`${section}Section`).classList.add('active');
+            document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function viewCV(cvId) {
+            showToast('Tính năng xem CV đang phát triển', 'info');
+        }
+
+        function deleteCV(cvId) {
+            if (confirm('Bạn có chắc muốn xóa CV này?')) {
+                const cvs = JSON.parse(localStorage.getItem('cvs')) || [];
+                const newCvs = cvs.filter(cv => cv.id !== cvId);
+                localStorage.setItem('cvs', JSON.stringify(newCvs));
+                loadProfile();
+                showToast('Đã xóa CV', 'success');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!requireAuth()) return;
+            loadProfile();
+        });
+    </script>
+</body>
+
+</html>

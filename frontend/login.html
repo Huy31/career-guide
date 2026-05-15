@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - CareerGuide</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .auth-container {
+            min-height: calc(100vh - 200px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-container::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .auth-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: var(--shadow-xl);
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .auth-card h2 {
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .auth-card p {
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
+        }
+
+        .btn-auth {
+            width: 100%;
+            padding: 1rem;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-auth:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .auth-redirect {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--gray);
+        }
+
+        .auth-redirect a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-redirect a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo" onclick="window.location.href='index.html'">Career<span>Guide</span></div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="jobs.html">Việc làm</a></li>
+                <li><a href="mbti-test.html">Test MBTI</a></li>
+                <li><a href="ai-chat.html">AI Assistant</a></li>
+            </ul>
+        </nav>
+        <div class="auth-buttons" id="authButtons"></div>
+    </header>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <h2>🎉 Chào mừng trở lại!</h2>
+            <p>Đăng nhập để tiếp tục hành trình nghề nghiệp</p>
+
+            <form id="loginForm" onsubmit="event.preventDefault(); login(document.getElementById('email').value, document.getElementById('password').value)">
+                <div class="form-group">
+                    <label>📧 Email</label>
+                    <input type="email" id="email" placeholder="Nhập email của bạn" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label>🔒 Mật khẩu</label>
+                    <input type="password" id="password" placeholder="Nhập mật khẩu" required
+                        autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-auth">Đăng nhập</button>
+            </form>
+
+            <p class="auth-redirect">
+                Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a>
+            </p>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-bottom">
+            <p>&copy; 2024 CareerGuide</p>
+        </div>
+    </footer>
+
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/main.js"></script>
+    <!-- <script src="js/api.js"></script> -->
+    <script src="js/auth.js"></script>
+    <script>
+        // Hàm xử lý đăng nhập
+        function handleLogin() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!email || !password) {
+                showToast('Vui lòng nhập email và mật khẩu!', 'warning');
+                return;
+            }
+
+            console.log('Đang đăng nhập với:', email, password);
+            login(email, password);
+        }
+
+        // Kiểm tra nếu đã đăng nhập thì chuyển hướng
+        document.addEventListener('DOMContentLoaded', function () {
+            const user = sessionStorage.getItem('currentUser');
+            if (user) {
+                const userData = JSON.parse(user);
+                if (userData.role === 'admin') {
+                    window.location.href = 'admin/dashboard.html';
+                } else if (userData.role === 'employer') {
+                    window.location.href = 'employer/dashboard.html';
+                } else {
+                    window.location.href = 'admin/dashboard.html';
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

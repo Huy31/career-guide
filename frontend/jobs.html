@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Việc làm - CareerGuide</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+    
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fb;
+        }
+    
+        header {
+            background: white;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+    
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            cursor: pointer;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+    
+        .logo span {
+            background: linear-gradient(135deg, #f72585, #e01e78);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+    
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+    
+        nav a {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+    
+        nav a:hover {
+            color: #1e3c72;
+        }
+    
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+    
+        .btn-login,
+        .btn-register {
+            padding: 0.5rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+    
+        .btn-login {
+            background: transparent;
+            border: 1px solid #1e3c72;
+            color: #1e3c72;
+        }
+    
+        .btn-register {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            border: none;
+            color: white;
+        }
+    
+        .job-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+    
+        /* JOB CARD - CÓ CON TRỎ VÀ HIỆU ỨNG HOVER */
+        .job-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.2rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid #eee;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+    
+        .job-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border-color: #1e3c72;
+        }
+    
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.8rem;
+        }
+    
+        .job-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 0.2rem;
+        }
+    
+        .company-name {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.8rem;
+        }
+    
+        .job-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+            font-size: 0.8rem;
+            color: #888;
+        }
+    
+        .job-info span {
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+    
+        .job-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+    
+        .skill-tag {
+            background: #f0f2f5;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: #555;
+        }
+    
+        .job-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #eee;
+            padding-top: 0.8rem;
+        }
+    
+        .job-time {
+            font-size: 0.7rem;
+            color: #999;
+        }
+    
+        .btn-apply {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border: none;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+    
+        .btn-apply:hover {
+            transform: scale(1.05);
+        }
+    
+        footer {
+            background: #1a1a2e;
+            color: white;
+            padding: 3rem 5% 1rem;
+            margin-top: 3rem;
+        }
+    
+        .footer-bottom {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.8rem;
+        }
+    </style>
+    </head>
+    
+    <body>
+        <header>
+            <div class="logo" onclick="window.location.href='index.html'">Career<span>Guide</span></div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Trang chủ</a></li>
+                    <li><a href="jobs.html" class="active">Việc làm</a></li>
+                    <li><a href="mbti-test.html">Test MBTI</a></li>
+                    <li><a href="ai-chat.html">AI Assistant</a></li>
+                </ul>
+            </nav>
+            <div class="auth-buttons" id="authButtons">
+                <button class="btn-login" onclick="window.location.href='login.html'">Đăng nhập</button>
+                <button class="btn-register" onclick="window.location.href='register.html'">Đăng ký</button>
+            </div>
+        </header>
+    
+        <div class="job-grid" id="jobGrid">
+            <!-- Card Java Developer -->
+            <div class="job-card" data-job-id="1" onclick="goToJobDetail(1)">
+                <div class="job-header">
+                    <div>
+                        <div class="job-title">Java Developer</div>
+                        <div class="company-name">FPT Software</div>
+                    </div>
+                </div>
+                <div class="job-info">
+                    <span>📍 Hà Nội</span>
+                    <span>💰 10-15 triệu</span>
+                    <span>⏰ Full-time</span>
+                </div>
+                <div class="job-skills">
+                    <span class="skill-tag">Java</span>
+                    <span class="skill-tag">Spring Boot</span>
+                    <span class="skill-tag">MySQL</span>
+                </div>
+                <div class="job-footer">
+                    <span class="job-time">📅 5 ngày trước</span>
+                    <button class="btn-apply" onclick="event.stopPropagation(); goToJobDetail(1)">Ứng tuyển</button>
+                </div>
+            </div>
+    
+            <!-- Card Business Analyst -->
+            <div class="job-card" data-job-id="2" onclick="goToJobDetail(2)">
+                <div class="job-header">
+                    <div>
+                        <div class="job-title">Business Analyst</div>
+                        <div class="company-name">Viettel Digital</div>
+                    </div>
+                </div>
+                <div class="job-info">
+                    <span>📍 Hà Nội</span>
+                    <span>💰 15-20 triệu</span>
+                    <span>⏰ Full-time</span>
+                </div>
+                <div class="job-skills">
+                    <span class="skill-tag">SQL</span>
+                    <span class="skill-tag">UML</span>
+                    <span class="skill-tag">Agile</span>
+                </div>
+                <div class="job-footer">
+                    <span class="job-time">📅 3 ngày trước</span>
+                    <button class="btn-apply" onclick="event.stopPropagation(); goToJobDetail(2)">Ứng tuyển</button>
+                </div>
+            </div>
+    
+            <!-- Card Tester -->
+            <div class="job-card" data-job-id="3" onclick="goToJobDetail(3)">
+                <div class="job-header">
+                    <div>
+                        <div class="job-title">Tester</div>
+                        <div class="company-name">VNG Corporation</div>
+                    </div>
+                </div>
+                <div class="job-info">
+                    <span>📍 TP.HCM</span>
+                    <span>💰 8-12 triệu</span>
+                    <span>⏰ Full-time</span>
+                </div>
+                <div class="job-skills">
+                    <span class="skill-tag">Manual Test</span>
+                    <span class="skill-tag">Selenium</span>
+                    <span class="skill-tag">SQL</span>
+                </div>
+                <div class="job-footer">
+                    <span class="job-time">📅 1 tuần trước</span>
+                    <button class="btn-apply" onclick="event.stopPropagation(); goToJobDetail(3)">Ứng tuyển</button>
+                </div>
+            </div>
+    
+            <!-- Card Frontend Developer -->
+            <div class="job-card" data-job-id="4" onclick="goToJobDetail(4)">
+                <div class="job-header">
+                    <div>
+                        <div class="job-title">Frontend Developer</div>
+                        <div class="company-name">VNPAY</div>
+                    </div>
+                </div>
+                <div class="job-info">
+                    <span>📍 TP.HCM</span>
+                    <span>💰 12-18 triệu</span>
+                    <span>⏰ Full-time</span>
+                </div>
+                <div class="job-skills">
+                    <span class="skill-tag">ReactJS</span>
+                    <span class="skill-tag">TypeScript</span>
+                    <span class="skill-tag">Tailwind</span>
+                </div>
+                <div class="job-footer">
+                    <span class="job-time">📅 2 ngày trước</span>
+                    <button class="btn-apply" onclick="event.stopPropagation(); goToJobDetail(4)">Ứng tuyển</button>
+                </div>
+            </div>
+    
+            <!-- Card Database Admin -->
+            <div class="job-card" data-job-id="5" onclick="goToJobDetail(5)">
+                <div class="job-header">
+                    <div>
+                        <div class="job-title">Database Admin</div>
+                        <div class="company-name">Techcombank</div>
+                    </div>
+                </div>
+                <div class="job-info">
+                    <span>📍 Hà Nội</span>
+                    <span>💰 20-30 triệu</span>
+                    <span>⏰ Full-time</span>
+                </div>
+                <div class="job-skills">
+                    <span class="skill-tag">Oracle</span>
+                    <span class="skill-tag">SQL Server</span>
+                    <span class="skill-tag">Performance</span>
+                </div>
+                <div class="job-footer">
+                    <span class="job-time">📅 1 ngày trước</span>
+                    <button class="btn-apply" onclick="event.stopPropagation(); goToJobDetail(5)">Ứng tuyển</button>
+                </div>
+            </div>
+    
+            <!-- Card Project Manager -->
+            <div class="job-card" data-job-id="6" onclick="goToJobDetail(6)">
+                <div class="job-header">
+                    <div>
+                        <div class="job-title">Project Manager</div>
+                        <div class="company-name">CMC Global</div>
+                    </div>
+                </div>
+                <div class="job-info">
+                    <span>📍 Hà Nội</span>
+                    <span>💰 30-45 triệu</span>
+                    <span>⏰ Full-time</span>
+                </div>
+                <div class="job-skills">
+                    <span class="skill-tag">PMP</span>
+                    <span class="skill-tag">Scrum</span>
+                    <span class="skill-tag">Leadership</span>
+                </div>
+                <div class="job-footer">
+                    <span class="job-time">📅 4 ngày trước</span>
+                    <button class="btn-apply" onclick="event.stopPropagation(); goToJobDetail(6)">Ứng tuyển</button>
+                </div>
+            </div>
+        </div>
+    
+        <footer>
+            <div class="footer-bottom">
+                <p>&copy; 2024 CareerGuide - Dành cho sinh viên Hệ thống thông tin</p>
+            </div>
+        </footer>
+
+    <div id="toast" class="toast">
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/jobs.js"></script>
+    <script>
+        // Không khai báo currentPage (đã có trong jobs.js)
+        let currentFilters = {};
+
+        function applyFilters() {
+            currentFilters = {
+                page: 1,
+                limit: 12,
+                category: document.getElementById('categoryFilter')?.value || '',
+                location: document.getElementById('locationFilter')?.value || '',
+                type: document.getElementById('typeFilter')?.value || '',
+                sort: document.getElementById('sortSelect')?.value || 'newest',
+                keyword: getUrlParam('search') || ''
+            };
+            loadJobs(currentFilters);
+        }
+
+        function goToJobDetail(jobId) {
+            window.location.href = `job-detail.html?id=${jobId}`;
+        }
+
+        function getUrlParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const keyword = getUrlParam('search');
+            if (keyword) {
+                const locationFilter = document.getElementById('locationFilter');
+                if (locationFilter) locationFilter.value = '';
+            }
+            applyFilters();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,847 @@
+<!-- <!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo CV - CareerGuide</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .cv-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .cv-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .cv-header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .template-selector {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .template-card {
+            width: 200px;
+            padding: 1rem;
+            border: 2px solid var(--gray-light);
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .template-card.selected {
+            border-color: var(--primary);
+            background: var(--light);
+        }
+
+        .template-preview {
+            width: 100%;
+            height: 150px;
+            background: var(--gray-light);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .cv-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 24px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .form-section h3 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .skill-input {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .skill-input input {
+            flex: 1;
+        }
+
+        .skill-tag {
+            background: var(--gray-light);
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            display: inline-block;
+            margin: 0.2rem;
+            font-size: 0.9rem;
+        }
+
+        .skill-tag button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-left: 0.5rem;
+            color: var(--danger);
+        }
+
+        .btn-add {
+            background: var(--light);
+            border: 2px dashed var(--primary);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-preview,
+        .btn-save-cv {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-preview {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .btn-save-cv {
+            background: var(--gradient-primary);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-preview:hover,
+        .btn-save-cv:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo" onclick="window.location.href='index.html'">Career<span>Guide</span></div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="jobs.html">Việc làm</a></li>
+                <li><a href="mbti-test.html">Test MBTI</a></li>
+                <li><a href="ai-chat.html">AI Assistant</a></li>
+            </ul>
+        </nav>
+        <div class="auth-buttons" id="authButtons"></div>
+    </header>
+
+    <div class="cv-container">
+        <div class="cv-header">
+            <h1>📄 Tạo CV <span class="gradient-text">chuyên nghiệp</span></h1>
+            <p>Xây dựng CV ấn tượng với nhà tuyển dụng</p>
+        </div>
+
+        <div class="template-selector">
+            <div class="template-card selected" data-template="modern" onclick="selectTemplate('modern')">
+                <div class="template-preview" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
+                <strong>Hiện đại</strong>
+            </div>
+            <div class="template-card" data-template="classic" onclick="selectTemplate('classic')">
+                <div class="template-preview" style="background: #f4f4f4; border:1px solid #ddd;"></div>
+                <strong>Cổ điển</strong>
+            </div>
+            <div class="template-card" data-template="creative" onclick="selectTemplate('creative')">
+                <div class="template-preview" style="background: linear-gradient(45deg, #ff6b6b, #4ecdc4);"></div>
+                <strong>Sáng tạo</strong>
+            </div>
+        </div>
+
+        <form class="cv-form" id="cvForm" onsubmit="event.preventDefault(); saveCV()">
+            <div class="form-section">
+                <h3>📝 Thông tin cá nhân</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Họ và tên *</label>
+                        <input type="text" id="fullName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Chức danh mong muốn</label>
+                        <input type="text" id="jobTitle" placeholder="Business Analyst">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Số điện thoại</label>
+                        <input type="tel" id="phone">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Địa chỉ</label>
+                    <input type="text" id="address">
+                </div>
+                <div class="form-group">
+                    <label>Giới thiệu bản thân</label>
+                    <textarea id="summary" rows="4"
+                        placeholder="Viết một đoạn giới thiệu ngắn về bản thân..."></textarea>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>🎓 Học vấn</h3>
+                <div id="educationList"></div>
+                <button type="button" class="btn-add" onclick="addEducation()">+ Thêm học vấn</button>
+            </div>
+
+            <div class="form-section">
+                <h3>💼 Kinh nghiệm làm việc</h3>
+                <div id="experienceList"></div>
+                <button type="button" class="btn-add" onclick="addExperience()">+ Thêm kinh nghiệm</button>
+            </div>
+
+            <div class="form-section">
+                <h3>⚡ Kỹ năng</h3>
+                <div id="skillsList"></div>
+                <div class="skill-input">
+                    <input type="text" id="newSkill" placeholder="Nhập kỹ năng">
+                    <button type="button" class="btn-add" style="margin:0;" onclick="addSkill()">Thêm</button>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>🏆 Dự án</h3>
+                <div id="projectsList"></div>
+                <button type="button" class="btn-add" onclick="addProject()">+ Thêm dự án</button>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn-preview" onclick="previewCV()">👁️ Xem trước</button>
+                <button type="submit" class="btn-save-cv">💾 Lưu CV</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="previewModal" class="modal" style="display:none">
+        <div class="modal-content" style="max-width:800px">
+            <span class="modal-close" onclick="closePreview()">&times;</span>
+            <h2>📄 Xem trước CV</h2>
+            <div id="previewContent"></div>
+            <div class="form-actions" style="margin-top:1rem">
+                <button class="btn-preview" onclick="closePreview()">Chỉnh sửa</button>
+                <button class="btn-save-cv" onclick="exportPDF()">📥 Tải xuống PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Về CareerGuide</h3>
+                <p>Nền tảng định hướng nghề nghiệp cho sinh viên HTTT</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 CareerGuide</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        let currentTemplate = 'modern';
+        let educationEntries = [];
+        let experienceEntries = [];
+        let skillList = [];
+        let projectEntries = [];
+
+        function selectTemplate(template) {
+            currentTemplate = template;
+            document.querySelectorAll('.template-card').forEach(card => {
+                card.classList.remove('selected');
+                if (card.dataset.template === template) card.classList.add('selected');
+            });
+        }
+
+        function addEducation() {
+            const id = Date.now();
+            educationEntries.push({ id });
+            renderEducation();
+        }
+
+        function removeEducation(id) {
+            educationEntries = educationEntries.filter(e => e.id !== id);
+            renderEducation();
+        }
+
+        function renderEducation() {
+            const container = document.getElementById('educationList');
+            container.innerHTML = educationEntries.map(entry => `
+                <div class="form-row" data-id="${entry.id}">
+                    <div class="form-group">
+                        <label>Trường</label>
+                        <input type="text" class="edu-school" placeholder="Đại học Công nghệ">
+                    </div>
+                    <div class="form-group">
+                        <label>Chuyên ngành</label>
+                        <input type="text" class="edu-major" placeholder="Hệ thống thông tin">
+                    </div>
+                    <div class="form-group">
+                        <label>Năm tốt nghiệp</label>
+                        <input type="text" class="edu-year" placeholder="2024">
+                    </div>
+                    <button type="button" onclick="removeEducation(${entry.id})" style="background:none; border:none; color:red; cursor:pointer;">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function addExperience() {
+            const id = Date.now();
+            experienceEntries.push({ id });
+            renderExperience();
+        }
+
+        function removeExperience(id) {
+            experienceEntries = experienceEntries.filter(e => e.id !== id);
+            renderExperience();
+        }
+
+        function renderExperience() {
+            const container = document.getElementById('experienceList');
+            container.innerHTML = experienceEntries.map(entry => `
+                <div class="form-row" data-id="${entry.id}">
+                    <div class="form-group">
+                        <label>Công ty</label>
+                        <input type="text" class="exp-company" placeholder="FPT Software">
+                    </div>
+                    <div class="form-group">
+                        <label>Vị trí</label>
+                        <input type="text" class="exp-position" placeholder="Intern BA">
+                    </div>
+                    <div class="form-group">
+                        <label>Thời gian</label>
+                        <input type="text" class="exp-period" placeholder="06/2023 - Hiện tại">
+                    </div>
+                    <button type="button" onclick="removeExperience(${entry.id})" style="background:none; border:none; color:red; cursor:pointer;">🗑️</button>
+                </div>
+                <div class="form-group">
+                    <label>Mô tả</label>
+                    <textarea class="exp-desc" rows="2" placeholder="Mô tả công việc..."></textarea>
+                </div>
+            `).join('');
+        }
+
+        function addSkill() {
+            const skill = document.getElementById('newSkill').value.trim();
+            if (skill && !skillList.includes(skill)) {
+                skillList.push(skill);
+                renderSkills();
+                document.getElementById('newSkill').value = '';
+            }
+        }
+
+        function removeSkill(skill) {
+            skillList = skillList.filter(s => s !== skill);
+            renderSkills();
+        }
+
+        function renderSkills() {
+            const container = document.getElementById('skillsList');
+            container.innerHTML = skillList.map(skill => `
+                <span class="skill-tag">${skill} <button onclick="removeSkill('${skill}')">×</button></span>
+            `).join('');
+        }
+
+        function addProject() {
+            const id = Date.now();
+            projectEntries.push({ id });
+            renderProjects();
+        }
+
+        function removeProject(id) {
+            projectEntries = projectEntries.filter(p => p.id !== id);
+            renderProjects();
+        }
+
+        function renderProjects() {
+            const container = document.getElementById('projectsList');
+            container.innerHTML = projectEntries.map(entry => `
+                <div class="form-group" data-id="${entry.id}">
+                    <label>Tên dự án</label>
+                    <input type="text" class="project-name" placeholder="Website bán hàng">
+                    <label>Mô tả</label>
+                    <textarea class="project-desc" rows="2" placeholder="Mô tả dự án, công nghệ sử dụng..."></textarea>
+                    <button type="button" onclick="removeProject(${entry.id})" style="background:none; border:none; color:red; cursor:pointer; margin-top:5px;">🗑️ Xóa</button>
+                </div>
+            `).join('');
+        }
+
+        function getCVData() {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            return {
+                user_id: user?.id,
+                title: `CV_${user?.username}_${new Date().toISOString().slice(0, 10)}`,
+                template: currentTemplate,
+                full_name: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                summary: document.getElementById('summary').value,
+                job_title: document.getElementById('jobTitle').value,
+                education: educationEntries.map(entry => ({
+                    school: document.querySelector(`[data-id="${entry.id}"] .edu-school`)?.value,
+                    major: document.querySelector(`[data-id="${entry.id}"] .edu-major`)?.value,
+                    year: document.querySelector(`[data-id="${entry.id}"] .edu-year`)?.value
+                })),
+                experience: experienceEntries.map(entry => ({
+                    company: document.querySelector(`[data-id="${entry.id}"] .exp-company`)?.value,
+                    position: document.querySelector(`[data-id="${entry.id}"] .exp-position`)?.value,
+                    period: document.querySelector(`[data-id="${entry.id}"] .exp-period`)?.value,
+                    description: document.querySelector(`[data-id="${entry.id}"] ~ .form-group .exp-desc`)?.value
+                })),
+                skills: skillList,
+                projects: projectEntries.map(entry => ({
+                    name: document.querySelector(`[data-id="${entry.id}"] .project-name`)?.value,
+                    description: document.querySelector(`[data-id="${entry.id}"] .project-desc`)?.value
+                }))
+            };
+        }
+
+        function saveCV() {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!user) {
+                showToast('Vui lòng đăng nhập để lưu CV', 'warning');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const cvData = getCVData();
+            if (!cvData.full_name || !cvData.email) {
+                showToast('Vui lòng điền đầy đủ thông tin bắt buộc', 'error');
+                return;
+            }
+
+            const cvs = JSON.parse(localStorage.getItem('cvs')) || [];
+            const newCV = {
+                id: Date.now(),
+                ...cvData,
+                created_at: new Date().toISOString(),
+                user_id: user.id
+            };
+            cvs.push(newCV);
+            localStorage.setItem('cvs', JSON.stringify(cvs));
+
+            showToast('Đã lưu CV thành công!', 'success');
+            setTimeout(() => window.location.href = 'profile.html', 1500);
+        }
+
+        function previewCV() {
+            const data = getCVData();
+            const previewHtml = `
+                <div style="font-family: ${currentTemplate === 'modern' ? 'Poppins' : 'Times New Roman'}; padding:2rem;">
+                    <h2>${data.full_name || 'Họ tên'}</h2>
+                    <p>${data.job_title || 'Chức danh mong muốn'}</p>
+                    <hr>
+                    <h3>📞 Thông tin liên hệ</h3>
+                    <p>📧 ${data.email}<br>📞 ${data.phone || 'Chưa cập nhật'}<br>📍 ${data.address || 'Chưa cập nhật'}</p>
+                    <h3>📝 Giới thiệu</h3>
+                    <p>${data.summary || 'Chưa có giới thiệu'}</p>
+                    <h3>🎓 Học vấn</h3>
+                    ${data.education.map(e => `<p><strong>${e.school || ''}</strong> - ${e.major || ''} (${e.year || ''})</p>`).join('') || '<p>Chưa có thông tin</p>'}
+                    <h3>💼 Kinh nghiệm</h3>
+                    ${data.experience.map(e => `<p><strong>${e.company || ''}</strong> - ${e.position || ''} (${e.period || ''})<br>${e.description || ''}</p>`).join('') || '<p>Chưa có kinh nghiệm</p>'}
+                    <h3>⚡ Kỹ năng</h3>
+                    <p>${data.skills.join(', ') || 'Chưa có kỹ năng'}</p>
+                    <h3>🏆 Dự án</h3>
+                    ${data.projects.map(p => `<p><strong>${p.name || ''}</strong><br>${p.description || ''}</p>`).join('') || '<p>Chưa có dự án</p>'}
+                </div>
+            `;
+            document.getElementById('previewContent').innerHTML = previewHtml;
+            document.getElementById('previewModal').style.display = 'block';
+        }
+
+        function closePreview() {
+            document.getElementById('previewModal').style.display = 'none';
+        }
+
+        function exportPDF() {
+            showToast('Tính năng xuất PDF đang phát triển', 'info');
+        }
+
+        // Initialize with user data
+        document.addEventListener('DOMContentLoaded', function () {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (user) {
+                document.getElementById('fullName').value = user.full_name || '';
+                document.getElementById('email').value = user.email || '';
+                document.getElementById('phone').value = user.phone || '';
+                document.getElementById('address').value = user.address || '';
+            }
+
+            // Add default education
+            addEducation();
+            // Add default experience
+            addExperience();
+        });
+    </script>
+</body>
+
+</html> -->
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo CV - CareerGuide</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Roboto:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/create-cv.css">
+</head>
+
+<body>
+    <header>
+        <div class="logo" onclick="window.location.href='index.html'">Career<span>Guide</span></div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="jobs.html">Việc làm</a></li>
+                <li><a href="mbti-test.html">Test MBTI</a></li>
+                <li><a href="ai-chat.html">AI Assistant</a></li>
+            </ul>
+        </nav>
+        <div class="auth-buttons" id="authButtons">
+            <button class="btn-login" onclick="window.location.href='login.html'">Đăng nhập</button>
+            <button class="btn-register" onclick="window.location.href='register.html'">Đăng ký</button>
+        </div>
+    </header>
+
+    <div class="cv-container">
+        <!-- Sidebar trái - Tùy chỉnh giao diện và thông tin -->
+        <div class="cv-sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-palette"></i> Thiết kế & Font</h2>
+            </div>
+
+            <!-- Font chính -->
+            <div class="design-group">
+                <label class="design-label">Font chính</label>
+                <div class="font-options">
+                    <button class="font-option active" data-font="Inter">Inter</button>
+                    <button class="font-option" data-font="Roboto">Roboto</button>
+                    <button class="font-option" data-font="Poppins">Poppins</button>
+                    <button class="font-option" data-font="Montserrat">Montserrat</button>
+                </div>
+            </div>
+
+            <!-- Cỡ chữ -->
+            <div class="design-group">
+                <label class="design-label">Cỡ chữ</label>
+                <div class="font-size-options">
+                    <button class="size-option" data-size="small">Nhỏ</button>
+                    <button class="size-option active" data-size="medium">Trung bình</button>
+                    <button class="size-option" data-size="large">Lớn</button>
+                    <button class="size-option" data-size="xlarge">Siêu lớn</button>
+                </div>
+            </div>
+
+            <!-- Khoảng cách dòng -->
+            <div class="design-group">
+                <label class="design-label">Khoảng cách dòng</label>
+                <div class="line-height-options">
+                    <button class="line-option" data-line="1.2">1.0</button>
+                    <button class="line-option active" data-line="1.5">1.5</button>
+                    <button class="line-option" data-line="1.8">2.0</button>
+                </div>
+            </div>
+
+            <!-- Màu chủ đề -->
+            <div class="design-group">
+                <label class="design-label">Màu chủ đề</label>
+                <div class="color-options">
+                    <button class="color-option active" data-color="#1e3c72" style="background: #1e3c72;"></button>
+                    <button class="color-option" data-color="#2c3e50" style="background: #2c3e50;"></button>
+                    <button class="color-option" data-color="#e74c3c" style="background: #e74c3c;"></button>
+                    <button class="color-option" data-color="#27ae60" style="background: #27ae60;"></button>
+                    <button class="color-option" data-color="#8e44ad" style="background: #8e44ad;"></button>
+                    <button class="color-option" data-color="#f39c12" style="background: #f39c12;"></button>
+                </div>
+                <div class="color-custom">
+                    <input type="color" id="customColor" value="#1e3c72">
+                    <label>Màu tùy chỉnh</label>
+                </div>
+            </div>
+
+            <!-- Hình nền CV -->
+            <div class="design-group">
+                <label class="design-label">Hình nền CV</label>
+                <div class="bg-options">
+                    <button class="bg-option active" data-bg="white" style="background: white;"></button>
+                    <button class="bg-option" data-bg="#f5f7fa" style="background: #f5f7fa;"></button>
+                    <button class="bg-option" data-bg="#e8f4f8" style="background: #e8f4f8;"></button>
+                    <button class="bg-option" data-bg="#fef9e7" style="background: #fef9e7;"></button>
+                </div>
+            </div>
+
+            <div class="sidebar-header" style="margin-top: 1.5rem;">
+                <h2><i class="fas fa-user-edit"></i> Thông tin cá nhân</h2>
+            </div>
+
+            <!-- Form nhập thông tin -->
+            <div class="info-form">
+                <div class="form-group">
+                    <label>Họ và tên</label>
+                    <input type="text" id="fullName" placeholder="Nguyễn Văn A" value="Huy Nguyen">
+                </div>
+                <div class="form-group">
+                    <label>Vị trí ứng tuyển</label>
+                    <input type="text" id="jobTitle" placeholder="Frontend Developer" value="Frontend Developer">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Ngày sinh</label>
+                        <input type="date" id="dob" value="1997-11-02">
+                    </div>
+                    <div class="form-group">
+                        <label>Giới tính</label>
+                        <select id="gender">
+                            <option value="Nam">Nam</option>
+                            <option value="Nữ">Nữ</option>
+                            <option value="Khác">Khác</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Số điện thoại</label>
+                    <input type="tel" id="phone" placeholder="0123456789" value="012 456 789">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" placeholder="email@example.com" value="huy@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Website</label>
+                    <input type="text" id="website" placeholder="https://..." value="facebook.com/TopCV.vn">
+                </div>
+                <div class="form-group">
+                    <label>Địa chỉ</label>
+                    <input type="text" id="address" placeholder="Quận A, thành phố Hà Nội"
+                        value="Quận A, thành phố Hà Nội">
+                </div>
+            </div>
+        </div>
+
+        <!-- Phần preview CV -->
+        <div class="cv-preview">
+            <div class="preview-header">
+                <h2><i class="fas fa-eye"></i> Xem trước CV</h2>
+                <div class="preview-actions">
+                    <button class="btn-save" onclick="saveCV()">
+                        <i class="fas fa-save"></i> Lưu CV
+                    </button>
+                    <button class="btn-export" onclick="exportPDF()">
+                        <i class="fas fa-download"></i> Xuất PDF
+                    </button>
+                </div>
+            </div>
+            <div class="cv-paper" id="cvPreview">
+                <div class="cv-header">
+                    <h1 id="previewName">Huy Nguyen</h1>
+                    <p class="cv-title" id="previewTitle">Frontend Developer</p>
+                    <div class="cv-contact">
+                        <span><i class="fas fa-calendar-alt"></i> <span id="previewDob">02/11/1997</span></span>
+                        <span><i class="fas fa-venus-mars"></i> <span id="previewGender">Nam</span></span>
+                        <span><i class="fas fa-phone"></i> <span id="previewPhone">012 456 789</span></span>
+                        <span><i class="fas fa-envelope"></i> <span id="previewEmail">huy@example.com</span></span>
+                        <span><i class="fas fa-globe"></i> <span id="previewWebsite">facebook.com/TopCV.vn</span></span>
+                        <span><i class="fas fa-map-marker-alt"></i> <span id="previewAddress">Quận A, thành phố Hà
+                                Nội</span></span>
+                    </div>
+                </div>
+
+                <div class="cv-section">
+                    <h3><i class="fas fa-bullseye"></i> MỤC TIÊU NGHỀ NGHIỆP</h3>
+                    <div class="cv-content" id="careerGoal" contenteditable="true">
+                        Mục tiêu nghề nghiệp của bạn, bao gồm mục tiêu ngắn hạn và dài hạn
+                    </div>
+                </div>
+
+                <div class="cv-section">
+                    <h3><i class="fas fa-graduation-cap"></i> HỌC VẤN</h3>
+                    <div id="educationList">
+                        <div class="cv-item education-item">
+                            <div class="item-header">
+                                <span class="item-title">Đại học Công nghệ - ĐHQGHN</span>
+                                <span class="item-date">2016 - 2020</span>
+                            </div>
+                            <div class="item-subtitle">Cử nhân Công nghệ thông tin</div>
+                            <div class="item-desc" contenteditable="true">Chuyên ngành Hệ thống thông tin, GPA: 3.4/4.0
+                            </div>
+                            <button class="btn-remove" onclick="removeItem(this)"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <button class="btn-add" onclick="addEducation()">
+                        <i class="fas fa-plus"></i> Thêm học vấn
+                    </button>
+                </div>
+
+                <div class="cv-section">
+                    <h3><i class="fas fa-briefcase"></i> KINH NGHIỆM LÀM VIỆC</h3>
+                    <div id="experienceList">
+                        <div class="cv-item experience-item">
+                            <div class="item-header">
+                                <span class="item-title">Công ty TNHH ABC</span>
+                                <span class="item-date">2020 - Hiện tại</span>
+                            </div>
+                            <div class="item-subtitle">Frontend Developer</div>
+                            <div class="item-desc" contenteditable="true">Phát triển giao diện web bằng ReactJS, kết hợp
+                                API, tối ưu hiệu suất</div>
+                            <button class="btn-remove" onclick="removeItem(this)"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <button class="btn-add" onclick="addExperience()">
+                        <i class="fas fa-plus"></i> Thêm kinh nghiệm
+                    </button>
+                </div>
+
+                <div class="cv-section">
+                    <h3><i class="fas fa-medal"></i> CHỨNG CHỈ</h3>
+                    <div id="certificateList">
+                        <div class="cv-item certificate-item">
+                            <div class="item-header">
+                                <span class="item-title">TOEIC</span>
+                                <span class="item-date">2022</span>
+                            </div>
+                            <div class="item-desc" contenteditable="true">850 điểm</div>
+                            <button class="btn-remove" onclick="removeItem(this)"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <button class="btn-add" onclick="addCertificate()">
+                        <i class="fas fa-plus"></i> Thêm chứng chỉ
+                    </button>
+                </div>
+
+                <div class="cv-section">
+                    <h3><i class="fas fa-trophy"></i> KỸ NĂNG</h3>
+                    <div id="skillsList">
+                        <div class="skill-item">
+                            <span class="skill-name" contenteditable="true">JavaScript</span>
+                            <div class="skill-bar">
+                                <div class="skill-level" style="width: 85%"></div>
+                            </div>
+                            <button class="btn-remove" onclick="removeSkillItem(this)"><i
+                                    class="fas fa-trash"></i></button>
+                        </div>
+                        <div class="skill-item">
+                            <span class="skill-name" contenteditable="true">ReactJS</span>
+                            <div class="skill-bar">
+                                <div class="skill-level" style="width: 80%"></div>
+                            </div>
+                            <button class="btn-remove" onclick="removeSkillItem(this)"><i
+                                    class="fas fa-trash"></i></button>
+                        </div>
+                        <div class="skill-item">
+                            <span class="skill-name" contenteditable="true">Python</span>
+                            <div class="skill-bar">
+                                <div class="skill-level" style="width: 70%"></div>
+                            </div>
+                            <button class="btn-remove" onclick="removeSkillItem(this)"><i
+                                    class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <button class="btn-add" onclick="addSkill()">
+                        <i class="fas fa-plus"></i> Thêm kỹ năng
+                    </button>
+                </div>
+
+                <div class="cv-section">
+                    <h3><i class="fas fa-heart"></i> SỞ THÍCH</h3>
+                    <div class="cv-content" id="hobbies" contenteditable="true">
+                        Đọc sách, Chơi thể thao, Du lịch
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-bottom">
+            <p>&copy; 2024 CareerGuide - Dành cho sinh viên Hệ thống thông tin</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/create-cv.js"></script>
+</body>
+
+</html>

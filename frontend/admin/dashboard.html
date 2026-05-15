@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CareerGuide</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+  
+</head>
+
+<body>
+    <div class="admin-container">
+        <!-- SIDEBAR - ĐẦY ĐỦ CÁC MENU -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <div class="logo">Career<span>Guide</span></div>
+                <p>Admin Panel</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <!-- Menu Dashboard -->
+                    <li>
+                        <a href="dashboard.html" class="active">
+                            <span class="icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <!-- Menu Quản lý người dùng -->
+                    <li>
+                        <a href="users.html">
+                            <span class="icon">👥</span>
+                            <span>Quản lý người dùng</span>
+                        </a>
+                    </li>
+                    <!-- Menu Quản lý việc làm -->
+                    <li>
+                        <a href="jobs.html">
+                            <span class="icon">💼</span>
+                            <span>Quản lý việc làm</span>
+                        </a>
+                    </li>
+                
+                    <!-- Menu Báo cáo & Thống kê -->
+                    <li>
+                        <a href="reports.html">
+                            <span class="icon">📈</span>
+                            <span>Báo cáo & Thống kê</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+            </nav>
+
+            <!-- Nút Đăng xuất -->
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="btn-logout-sidebar">
+                    <span class="icon">🚪</span>
+                    <span>Đăng xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1>Dashboard</h1>
+                <div class="admin-profile" onclick="window.location.href='../profile.html'">
+                    <img src="https://via.placeholder.com/40" alt="Admin">
+                    <span id="adminName">Quản trị viên</span>
+                </div>
+            </header>
+
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-info">
+                        <h3>Tổng người dùng</h3>
+                        <p class="stat-value" id="totalUsers">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💼</div>
+                    <div class="stat-info">
+                        <h3>Việc làm</h3>
+                        <p class="stat-value" id="totalJobs">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏢</div>
+                    <div class="stat-info">
+                        <h3>Công ty</h3>
+                        <p class="stat-value" id="totalCompanies">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📝</div>
+                    <div class="stat-info">
+                        <h3>Đơn ứng tuyển</h3>
+                        <p class="stat-value" id="totalApps">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recent-section">
+                <h3>👥 Người dùng mới</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Người dùng</th>
+                            <th>Email</th>
+                            <th>Vai trò</th>
+                            <th>Ngày đăng ký</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentUsers"></tbody>
+                </table>
+            </div>
+
+            <div class="recent-section">
+                <h3>💼 Việc làm mới nhất</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tiêu đề</th>
+                            <th>Công ty</th>
+                            <th>Ngày đăng</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentJobs"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        function loadAdminDashboard() {
+                    const user = JSON.parse(sessionStorage.getItem('currentUser'));
+                    if (!user || user.role !== 'admin')
+                     { window.location.href = '../index.html'; return; 
+                    }
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+            const applications = JSON.parse(localStorage.getItem('applications')) || [];
+
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('totalJobs').textContent = jobs.length;
+            document.getElementById('totalApps').textContent = applications.length;
+
+            // Recent users
+            const recentUsers = users.slice(-5).reverse();
+            document.getElementById('recentUsers').innerHTML = recentUsers.map(u => `
+                <tr>
+                    <td>#${u.id}</td>
+                    <td><strong>${u.full_name || u.username}</strong></td>
+                    <td>${u.email}</td>
+                    <td>${u.role === 'admin' ? 'Admin' : u.role === 'employer' ? 'Tuyển dụng' : 'Sinh viên'}</td>
+                    <td>${formatDate(u.created_at)}</td>
+                </tr>
+            `).join('');
+
+            // Recent jobs
+            const recentJobs = jobs.slice(-5).reverse();
+            document.getElementById('recentJobs').innerHTML = recentJobs.map(j => `
+                <tr>
+                    <td>#${j.id}</td>
+                    <td><strong>${j.title}</strong></td>
+                    <td>${j.company_name}</td>
+                    <td>${formatDate(j.created_at)}</td>
+                    <td><span class="status-badge ${j.is_active ? 'active' : 'inactive'}">${j.is_active ? 'Đang tuyển' : 'Đã đóng'}</span></td>
+                </tr>
+            `).join('');
+            }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadAdminDashboard();
+        });
+
+        function logout() {
+            sessionStorage.removeItem('currentUser');
+            window.location.href = '../index.html';
+        }
+    </script>
+</body>
+
+</html>

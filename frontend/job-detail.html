@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết việc làm - CareerGuide</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/detail.css">
+</head>
+
+<body>
+    <header>
+        <div class="logo" onclick="window.location.href='index.html'">Career<span>Guide</span></div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="jobs.html">Việc làm</a></li>
+                <li><a href="mbti-test.html">Test MBTI</a></li>
+                <li><a href="ai-chat.html">AI Assistant</a></li>
+            </ul>
+        </nav>
+        <div class="auth-buttons" id="authButtons">
+            <button class="btn-login" onclick="window.location.href='login.html'">Đăng nhập</button>
+            <button class="btn-register" onclick="window.location.href='register.html'">Đăng ký</button>
+        </div>
+    </header>
+
+    <div class="job-detail-container" id="jobDetailContainer">
+        <div style="text-align: center; padding: 3rem;">
+            <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #1e3c72;"></i>
+            <p style="margin-top: 1rem; color: #5a6874;">Đang tải thông tin việc làm...</p>
+        </div>
+    </div>
+
+    <div class="similar-jobs" id="similarJobsContainer" style="display: none;">
+        <h3><i class="fas fa-fire-flame-curved"></i> Việc làm tương tự</h3>
+        <div class="similar-grid" id="similarGrid"></div>
+    </div>
+
+    <footer>
+        <div class="footer-bottom">
+            <p>&copy; 2024 CareerGuide - Dành cho sinh viên Hệ thống thông tin</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast"></div>
+    <script src="js/main.js"></script>
+    <!-- <script src="js/api.js"></script>  -->
+    <script src="js/auth.js"></script>
+
+    <script>
+        // DỮ LIỆU VIỆC LÀM MẪU
+        const jobsData = {
+            1: {
+                id: 1,
+                title: "Java Developer",
+                company: "FPT Software",
+                location: "Hà Nội",
+                salary: "10-15 triệu",
+                type: "Full-time",
+                level: "Junior",
+                experience: "1-2 năm",
+                description: [
+                    "Phát triển ứng dụng Java theo yêu cầu dự án",
+                    "Tham gia phân tích, thiết kế và triển khai giải pháp",
+                    "Viết mã nguồn sạch, dễ bảo trì và tối ưu hiệu suất",
+                    "Phối hợp với team để giải quyết các vấn đề kỹ thuật"
+                ],
+                requirements: [
+                    "Tốt nghiệp Đại học chuyên ngành CNTT hoặc tương đương",
+                    "Thành thạo Java, Spring Boot, Hibernate",
+                    "Có kiến thức về MySQL/PostgreSQL",
+                    "Hiểu biết về REST API, Git, Maven/Gradle",
+                    "Có khả năng làm việc nhóm và giao tiếp tốt"
+                ],
+                benefits: [
+                    "Mức lương cạnh tranh: 10-15 triệu/tháng",
+                    "Đầy đủ bảo hiểm theo quy định",
+                    "Thưởng lễ, Tết, thưởng dự án",
+                    "Môi trường trẻ trung, năng động, cơ hội thăng tiến",
+                    "Đào tạo chuyên sâu về công nghệ mới"
+                ],
+                skills: ["Java", "Spring Boot", "MySQL", "Git"],
+                deadline: "30/04/2024",
+                created_at: "2024-04-13T10:00:00Z",
+                company_logo: "FPT",
+                company_description: "FPT Software là công ty phần mềm hàng đầu Việt Nam, thành viên của tập đoàn FPT với hơn 30.000 nhân viên trên toàn cầu.",
+                company_website: "https://fptsoftware.com",
+                company_email: "hr@fptsoftware.com",
+                company_phone: "024 3768 9999"
+            },
+            2: {
+                id: 2,
+                title: "Business Analyst",
+                company: "Viettel Digital",
+                location: "Hà Nội",
+                salary: "15-20 triệu",
+                type: "Full-time",
+                level: "Junior",
+                experience: "1-2 năm",
+                description: [
+                    "Thu thập và phân tích yêu cầu từ khách hàng",
+                    "Viết tài liệu đặc tả yêu cầu, user story",
+                    "Phối hợp với team dev để triển khai giải pháp",
+                    "Tham gia các buổi họp với khách hàng"
+                ],
+                requirements: [
+                    "Tốt nghiệp ngành HTTT/CNTT",
+                    "Có kiến thức về SQL, UML, Agile",
+                    "Tiếng Anh giao tiếp tốt",
+                    "Kỹ năng phân tích và giải quyết vấn đề"
+                ],
+                benefits: [
+                    "Lương 15-20 triệu/tháng",
+                    "Bảo hiểm đầy đủ",
+                    "Cơ hội thăng tiến cao",
+                    "Du lịch hàng năm"
+                ],
+                skills: ["SQL", "UML", "Agile", "English"],
+                deadline: "15/05/2024",
+                created_at: "2024-04-10T10:00:00Z",
+                company_logo: "VT",
+                company_description: "Viettel Digital là công ty công nghệ hàng đầu Việt Nam, trực thuộc tập đoàn Viettel.",
+                company_website: "https://vietteldigital.vn",
+                company_email: "hr@vietteldigital.vn",
+                company_phone: "024 1234 5678"
+            },
+            3: {
+                id: 3,
+                title: "Tester",
+                company: "VNG Corporation",
+                location: "TP.HCM",
+                salary: "8-12 triệu",
+                type: "Full-time",
+                level: "Fresher",
+                experience: "0-1 năm",
+                description: [
+                    "Viết test case, thực hiện kiểm thử manual",
+                    "Báo cáo bug, theo dõi quá trình fix lỗi",
+                    "Hỗ trợ automation test",
+                    "Tham gia quy trình đảm bảo chất lượng"
+                ],
+                requirements: [
+                    "Có kiến thức về quy trình kiểm thử",
+                    "SQL cơ bản",
+                    "Cẩn thận, tỉ mỉ, chịu khó",
+                    "Sẵn sàng học automation test"
+                ],
+                benefits: [
+                    "Lương 8-12 triệu/tháng",
+                    "Đào tạo automation test",
+                    "Môi trường trẻ trung, năng động",
+                    "Cơ hội trở thành Senior Tester"
+                ],
+                skills: ["Manual Test", "SQL", "Selenium"],
+                deadline: "10/05/2024",
+                created_at: "2024-04-05T10:00:00Z",
+                company_logo: "VNG",
+                company_description: "VNG là tập đoàn công nghệ hàng đầu Việt Nam, phát triển các sản phẩm như Zalo, Zing MP3.",
+                company_website: "https://vng.com.vn",
+                company_email: "hr@vng.com.vn",
+                company_phone: "028 1234 5678"
+            },
+            4: {
+                id: 4,
+                title: "Frontend Developer",
+                company: "VNPAY",
+                location: "TP.HCM",
+                salary: "12-18 triệu",
+                type: "Full-time",
+                level: "Junior",
+                experience: "1-2 năm",
+                description: [
+                    "Xây dựng giao diện web với ReactJS",
+                    "Tối ưu hiệu suất và trải nghiệm người dùng",
+                    "Phối hợp với backend để tích hợp API",
+                    "Tham gia code review và chia sẻ kiến thức"
+                ],
+                requirements: [
+                    "Thành thạo ReactJS, TypeScript",
+                    "Hiểu về HTML, CSS, Tailwind",
+                    "Có kiến thức về REST API",
+                    "Tư duy thiết kế tốt"
+                ],
+                benefits: [
+                    "Lương 12-18 triệu/tháng",
+                    "Bảo hiểm đầy đủ",
+                    "Môi trường năng động, trẻ trung",
+                    "Đào tạo công nghệ mới"
+                ],
+                skills: ["ReactJS", "TypeScript", "Tailwind", "Redux"],
+                deadline: "20/05/2024",
+                created_at: "2024-04-12T10:00:00Z",
+                company_logo: "VNP",
+                company_description: "VNPAY là công ty công nghệ tài chính hàng đầu Việt Nam, chuyên cung cấp giải pháp thanh toán điện tử.",
+                company_website: "https://vnpay.vn",
+                company_email: "hr@vnpay.vn",
+                company_phone: "028 9876 5432"
+            },
+            5: {
+                id: 5,
+                title: "Database Admin",
+                company: "Techcombank",
+                location: "Hà Nội",
+                salary: "20-30 triệu",
+                type: "Full-time",
+                level: "Senior",
+                experience: "3-5 năm",
+                description: [
+                    "Quản trị cơ sở dữ liệu Oracle, SQL Server",
+                    "Tối ưu query và hiệu suất database",
+                    "Backup và recovery dữ liệu",
+                    "Giám sát và bảo trì hệ thống database 24/7"
+                ],
+                requirements: [
+                    "Thành thạo Oracle, SQL Server",
+                    "Kinh nghiệm performance tuning",
+                    "Có kiến thức về backup/recovery",
+                    "Kỹ năng xử lý sự cố tốt"
+                ],
+                benefits: [
+                    "Lương 20-30 triệu/tháng",
+                    "Thưởng theo dự án",
+                    "Bảo hiểm sức khỏe cao cấp",
+                    "13 tháng lương"
+                ],
+                skills: ["Oracle", "SQL Server", "Performance", "Backup"],
+                deadline: "25/05/2024",
+                created_at: "2024-04-11T10:00:00Z",
+                company_logo: "TCB",
+                company_description: "Techcombank là ngân hàng thương mại cổ phần hàng đầu Việt Nam với hệ thống hiện đại.",
+                company_website: "https://techcombank.com.vn",
+                company_email: "hr@techcombank.com.vn",
+                company_phone: "024 3456 7890"
+            },
+            6: {
+                id: 6,
+                title: "Project Manager",
+                company: "CMC Global",
+                location: "Hà Nội",
+                salary: "30-45 triệu",
+                type: "Full-time",
+                level: "Senior",
+                experience: "5+ năm",
+                description: [
+                    "Quản lý dự án phần mềm",
+                    "Lập kế hoạch, theo dõi tiến độ",
+                    "Quản lý team và giao tiếp với khách hàng",
+                    "Đảm bảo chất lượng và tiến độ dự án"
+                ],
+                requirements: [
+                    "Có kinh nghiệm quản lý dự án",
+                    "Hiểu biết về Agile/Scrum",
+                    "Có chứng chỉ PMP là lợi thế",
+                    "Kỹ năng lãnh đạo và giao tiếp tốt"
+                ],
+                benefits: [
+                    "Lương 30-45 triệu/tháng",
+                    "Thưởng theo dự án",
+                    "Cơ hội thăng tiến lên vị trí cao hơn",
+                    "Khóa đào tạo quản lý chuyên sâu"
+                ],
+                skills: ["Agile", "Scrum", "PMP", "Leadership"],
+                deadline: "30/05/2024",
+                created_at: "2024-04-09T10:00:00Z",
+                company_logo: "CMC",
+                company_description: "CMC Global là công ty công nghệ hàng đầu Việt Nam, chuyên gia công phần mềm và giải pháp số.",
+                company_website: "https://cmcglobal.com.vn",
+                company_email: "hr@cmcglobal.com.vn",
+                company_phone: "024 5678 1234"
+            }
+        };
+
+        function getJobIdFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('id');
+        }
+
+        function getTimeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diff = Math.floor((now - date) / 1000);
+
+            if (diff < 60) return 'Vừa xong';
+            if (diff < 3600) return `${Math.floor(diff / 60)} phút trước`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)} giờ trước`;
+            if (diff < 604800) return `${Math.floor(diff / 86400)} ngày trước`;
+            return date.toLocaleDateString('vi-VN');
+        }
+
+        function displayJobDetail() {
+            const jobId = getJobIdFromURL();
+            const job = jobsData[jobId];
+            const container = document.getElementById('jobDetailContainer');
+
+            if (!job) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 3rem; background: white; border-radius: 24px;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #f59e0b;"></i>
+                        <h2 style="margin-top: 1rem;">❌ Không tìm thấy việc làm</h2>
+                        <p>Việc làm bạn đang tìm không tồn tại hoặc đã bị xóa.</p>
+                        <button onclick="window.location.href='jobs.html'" style="margin-top:1rem; padding:0.7rem 1.8rem; background:#1e3c72; color:white; border:none; border-radius:12px; cursor:pointer;">← Quay lại danh sách</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const timeAgo = getTimeAgo(job.created_at);
+
+            container.innerHTML = `
+                <div class="job-main">
+                    <div class="job-header">
+                        <div class="job-badge">
+                            <i class="fas fa-star"></i> Hàng đầu
+                        </div>
+                        <h1 class="job-title">${job.title}</h1>
+                        <div class="company-name">
+                            <span><i class="fas fa-building"></i> ${job.company}</span>
+                            <span><i class="fas fa-map-marker-alt"></i> ${job.location}</span>
+                            <span><i class="fas fa-calendar-alt"></i> ${timeAgo}</span>
+                        </div>
+                        
+                        <div class="quick-info">
+                            <div class="info-card">
+                                <div class="icon">💰</div>
+                                <div class="label">MỨC LƯƠNG</div>
+                                <div class="value">${job.salary}</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="icon">📍</div>
+                                <div class="label">ĐỊA ĐIỂM</div>
+                                <div class="value">${job.location}</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="icon">📅</div>
+                                <div class="label">KINH NGHIỆM</div>
+                                <div class="value">${job.experience}</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="icon">🎓</div>
+                                <div class="label">CẤP BẬC</div>
+                                <div class="value">${job.level}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="job-section">
+                        <h2><i class="fas fa-briefcase"></i> Mô tả công việc</h2>
+                        <ul>
+                            ${job.description.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="job-section">
+                        <h2><i class="fas fa-user-check"></i> Yêu cầu ứng viên</h2>
+                        <ul>
+                            ${job.requirements.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                        <div class="tags">
+                            ${job.skills.map(skill => `<span class="tag">${skill}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="job-section">
+                        <h2><i class="fas fa-gift"></i> Quyền lợi</h2>
+                        <ul>
+                            ${job.benefits.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="job-sidebar">
+                    <div class="apply-card">
+                        <div class="salary-box">
+                            <div class="label">MỨC LƯƠNG HẤP DẪN</div>
+                            <div class="value">${job.salary}</div>
+                            <div class="unit">/tháng</div>
+                        </div>
+                        <button class="btn-apply" onclick="applyJob(${job.id})">
+                            <i class="fas fa-paper-plane"></i> Ứng tuyển ngay
+                        </button>
+                        <button class="btn-save" onclick="saveJob(${job.id})">
+                            <i class="far fa-bookmark"></i> Lưu tin
+                        </button>
+                        <div class="deadline-note">
+                            <i class="far fa-clock"></i> Hạn nộp: ${job.deadline}
+                        </div>
+                    </div>
+
+                    <div class="company-card">
+                        <h3><i class="fas fa-building"></i> Giới thiệu công ty</h3>
+                        <div class="company-logo">
+                            <div class="logo-circle">${job.company_logo}</div>
+                            <div>
+                                <h4>${job.company}</h4>
+                            </div>
+                        </div>
+                        <p>${job.company_description}</p>
+                        <div class="company-info-item">
+                            <i class="fas fa-globe"></i>
+                            <span>${job.company_website}</span>
+                        </div>
+                        <div class="company-info-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>${job.company_email}</span>
+                        </div>
+                        <div class="company-info-item">
+                            <i class="fas fa-phone"></i>
+                            <span>${job.company_phone}</span>
+                        </div>
+                    </div>
+
+                    <div class="share-section">
+                        <a href="#" class="share-btn" onclick="shareJob('facebook')"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="share-btn" onclick="shareJob('twitter')"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="share-btn" onclick="shareJob('linkedin')"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="share-btn" onclick="shareJob('copy')"><i class="fas fa-link"></i></a>
+                    </div>
+                </div>
+            `;
+
+            // Hiển thị việc làm tương tự
+            displaySimilarJobs(job.id, job.skills);
+        }
+
+        function displaySimilarJobs(currentJobId, skills) {
+            const similarJobs = Object.values(jobsData).filter(job =>
+                job.id != currentJobId && job.skills.some(s => skills.includes(s))
+            ).slice(0, 3);
+
+            const container = document.getElementById('similarJobsContainer');
+            const grid = document.getElementById('similarGrid');
+
+            if (similarJobs.length > 0) {
+                container.style.display = 'block';
+                grid.innerHTML = similarJobs.map(job => `
+                    <div class="similar-card" onclick="window.location.href='job-detail.html?id=${job.id}'">
+                        <h4>${job.title}</h4>
+                        <div class="company">🏢 ${job.company}</div>
+                        <div class="company">📍 ${job.location}</div>
+                        <div class="salary">💰 ${job.salary}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function applyJob(jobId) {
+            const token = localStorage.getItem('accessToken');
+            if (!token) {
+                showToast('Vui lòng đăng nhập để ứng tuyển', 'warning');
+                setTimeout(() => window.location.href = 'login.html', 1500);
+                return;
+            }
+            showToast('Ứng tuyển thành công! Nhà tuyển dụng sẽ liên hệ với bạn.', 'success');
+        }
+
+        function saveJob(jobId) {
+            const token = localStorage.getItem('accessToken');
+            if (!token) {
+                showToast('Vui lòng đăng nhập để lưu việc làm', 'warning');
+                setTimeout(() => window.location.href = 'login.html', 1500);
+                return;
+            }
+            showToast('Đã lưu việc làm vào mục "Việc đã lưu"', 'success');
+        }
+
+        function shareJob(platform) {
+            const url = window.location.href;
+            const title = document.querySelector('.job-title')?.innerText || 'CareerGuide - Việc làm IT';
+
+            const shareUrls = {
+                facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+                twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
+                linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+                copy: () => {
+                    navigator.clipboard.writeText(url);
+                    showToast('Đã sao chép link!', 'success');
+                    return;
+                }
+            };
+
+            if (platform === 'copy') {
+                shareUrls.copy();
+            } else if (shareUrls[platform]) {
+                window.open(shareUrls[platform], '_blank', 'width=600,height=400');
+            }
+        }
+
+        function showToast(message, type) {
+            let toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.className = 'toast';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', displayJobDetail);
+    </script>
+</body>
+
+</html>

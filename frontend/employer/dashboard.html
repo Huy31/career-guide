@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employer Dashboard - CareerGuide</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/employer.css">
+</head>
+
+<body>
+    <div class="employer-container">
+        <aside class="employer-sidebar">
+            <div class="sidebar-header">
+                <div class="logo">Career<span>Guide</span></div>
+                <p>Nhà tuyển dụng</p>
+            </div>
+            <div class="company-info"><img src="https://via.placeholder.com/80" id="companyLogo">
+                <h4 id="companyName">Loading...</h4>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="dashboard.html" class="active">
+                            <span class="icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="post-job.html">
+                            <span class="icon">📝</span>
+                            <span>Đăng tin</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="manage-jobs.html">
+                            <span class="icon">💼</span>
+                            <span>Quản lý tin</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="applications.html">
+                            <span class="icon">📋</span>
+                            <span>Hồ sơ</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="btn-logout-sidebar">
+                    <span class="icon">🚪</span>
+                    <span>Đăng xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="employer-main">
+            <header>
+                <h1>Dashboard</h1>
+                <div class="employer-profile"><span id="employerName"></span></div>
+            </header>
+            <div class="stats-grid" id="statsGrid">
+                <div class="loading-spinner">Đang tải...</div>
+            </div>
+            <div class="recent-applications">
+                <h3>📋 Hồ sơ mới nhất</h3>
+                <div id="recentApps"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        function loadEmployerDashboard() {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!user || user.role !== 'employer') { window.location.href = '../index.html'; return; }
+
+            document.getElementById('companyName').textContent = user.company_name || user.full_name;
+            document.getElementById('employerName').textContent = user.full_name;
+
+            const jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+            const myJobs = jobs.filter(j => j.company_id === user.id);
+            const applications = JSON.parse(localStorage.getItem('applications')) || [];
+            const myApps = applications.filter(app => myJobs.some(j => j.id === app.job_id));
+
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card"><div class="stat-icon">📋</div><div><h3>Tin đang tuyển</h3><p class="stat-value">${myJobs.filter(j => j.is_active).length}</p></div></div>
+                <div class="stat-card"><div class="stat-icon">👥</div><div><h3>Hồ sơ nhận được</h3><p class="stat-value">${myApps.length}</p></div></div>
+                <div class="stat-card"><div class="stat-icon">👁️</div><div><h3>Lượt xem</h3><p class="stat-value">${myJobs.reduce((s, j) => s + (j.views || 0), 0)}</p></div></div>
+            `;
+
+            const recentApps = myApps.slice(-5).reverse();
+            document.getElementById('recentApps').innerHTML = recentApps.length ? recentApps.map(app => `
+                <div class="application-card"><div><strong>${app.user_name || 'Ứng viên'}</strong><br><small>${timeAgo(app.applied_at)}</small></div><span class="status-badge ${app.status}">${app.status === 'pending' ? 'Chờ xử lý' : app.status}</span></div>
+            `).join('') : '<p>Chưa có hồ sơ nào</p>';
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            loadEmployerDashboard();
+        });
+
+            function logout() {
+                sessionStorage.removeItem('currentUser');
+                window.location.href = '../index.html';
+            }
+    </script>
+</body>
+
+</html>

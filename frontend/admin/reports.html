@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo - CareerGuide</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <div class="logo">Career<span>Guide</span></div>
+                <p>Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html">📊 Dashboard</a></li>
+                    <li><a href="users.html">👥 Người dùng</a></li>
+                    <li><a href="jobs.html">💼 Việc làm</a></li>
+                    <li><a href="reports.html" class="active">📈 Báo cáo</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer"><button onclick="logout()" class="btn-logout-sidebar">🚪 Đăng xuất</button>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <h1>📈 Báo cáo thống kê</h1>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div>
+                        <h3>Tổng người dùng</h3>
+                        <p class="stat-value" id="totalUsers">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💼</div>
+                    <div>
+                        <h3>Tổng việc làm</h3>
+                        <p class="stat-value" id="totalJobs">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏢</div>
+                    <div>
+                        <h3>Nhà tuyển dụng</h3>
+                        <p class="stat-value" id="totalEmployers">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📝</div>
+                    <div>
+                        <h3>Đơn ứng tuyển</h3>
+                        <p class="stat-value" id="totalApps">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h3>📊 Người dùng theo vai trò</h3><canvas id="roleChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>📈 Việc làm theo danh mục</h3><canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        function loadReports() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+            const applications = JSON.parse(localStorage.getItem('applications')) || [];
+
+            const students = users.filter(u => u.role === 'user').length;
+            const employers = users.filter(u => u.role === 'employer').length;
+            const admins = users.filter(u => u.role === 'admin').length;
+
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('totalJobs').textContent = jobs.length;
+            document.getElementById('totalEmployers').textContent = employers;
+            document.getElementById('totalApps').textContent = applications.length;
+
+            // Role chart
+            new Chart(document.getElementById('roleChart'), {
+                type: 'doughnut',
+                data: { labels: ['Sinh viên', 'Nhà tuyển dụng', 'Admin'], datasets: [{ data: [students, employers, admins], backgroundColor: ['#4361ee', '#f72585', '#4cc9f0'] }] }
+            });
+
+            // Category chart
+            const categories = { ba: 0, tester: 0, dev: 0, dba: 0, pm: 0 };
+            jobs.forEach(job => { if (categories[job.category] !== undefined) categories[job.category]++; });
+            new Chart(document.getElementById('categoryChart'), {
+                type: 'bar',
+                data: { labels: ['BA', 'Tester', 'Developer', 'DBA', 'PM'], datasets: [{ data: Object.values(categories), backgroundColor: '#4361ee' }] }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!user || user.role !== 'admin') window.location.href = '../index.html';
+            loadReports();
+        });
+    </script>
+</body>
+
+</html>
