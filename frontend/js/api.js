@@ -54,11 +54,36 @@ const authAPI = {
 
 // ========== JOBS ==========
 const jobsAPI = {
-    getJobs: (params) => apiRequest(`/jobs/?${new URLSearchParams(params).toString()}`),
-    getJobDetail: (id) => apiRequest(`/jobs/${id}/`),
-    applyJob: (id) => apiRequest(`/jobs/${id}/apply/`, 'POST'),
-    saveJob: (id) => apiRequest(`/jobs/${id}/save/`, 'POST'),
-    unsaveJob: (id) => apiRequest(`/jobs/${id}/unsave/`, 'POST'),
+    getJobs: async (params = {}) => {
+        const jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+        let filtered = jobs.filter(j => j.is_active !== false);
+        if (params.category && params.category !== 'all') {
+            filtered = filtered.filter(j => j.category === params.category);
+        }
+        if (params.search) {
+            const search = params.search.toLowerCase();
+            filtered = filtered.filter(j => j.title.toLowerCase().includes(search) || (j.company_name && j.company_name.toLowerCase().includes(search)));
+        }
+        if (params.limit) {
+            filtered = filtered.slice(0, parseInt(params.limit));
+        }
+        return {
+            jobs: filtered.map(j => ({...j, _id: j.id ? j.id.toString() : ''})),
+            total: filtered.length,
+            page: 1,
+            limit: params.limit || 20,
+            pages: 1
+        };
+    },
+    getJobDetail: async (id) => {
+        const jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+        const job = jobs.find(j => j.id && j.id.toString() === id.toString());
+        if (job) return {...job, _id: job.id.toString()};
+        throw new Error("Job not found");
+    },
+    applyJob: async (id) => ({ success: true }),
+    saveJob: async (id) => ({ success: true }),
+    unsaveJob: async (id) => ({ success: true }),
 };
 
 // ========== EMPLOYER ==========
